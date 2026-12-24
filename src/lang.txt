@@ -650,7 +650,7 @@ Windows предлагает драйвер новее. Он лежит в Це�
 Вернуть обычные|Restore defaults|Restaurar|Restaurar padrão|Standard wiederherstellen|Rétablir
 Только в этом окне|Only in this window|Solo en esta ventana|Só nesta janela|Nur in diesem Fenster|Dans cette fenêtre seulement
 Новое в этой версии|New in this version|Novedades de esta versión|Novidades desta versão|Neu in dieser Version|Nouveautés de cette version
-Оверлей с датчиками поверх игр|Overlay with sensors on top of games|Overlay con sensores sobre los juegos|Overlay com sensores sobre os jogos|Overlay mit Sensoren über Spielen|Overlay avec capteurs par-dessus les jeux
+Датчик температуры в установщике|Temperature sensor in the installer|Sensor de temperatura en el instalador|Sensor de temperatura no instalador|Temperatursensor im Installer|Capteur de température inclus
 Карточки на обоях и оверлей в играх: что показывать, где и какого цвета.|Wallpaper cards and the in-game overlay: what to show, where and in which color.|Tarjetas del fondo y overlay en juegos: qué mostrar, dónde y de qué color.|Cartões no papel de parede e overlay nos jogos: o que mostrar, onde e em que cor.|Karten auf dem Hintergrund und Overlay im Spiel: was, wo und in welcher Farbe.|Cartes du fond d'écran et overlay en jeu : quoi afficher, où et en quelle couleur.
 Автозапуск, предупреждения, язык, быстрые клавиши и сведения о программе.|Startup, warnings, language, hotkeys and program details.|Inicio automático, avisos, idioma, teclas y datos del programa.|Inicialização, avisos, idioma, teclas e dados do programa.|Autostart, Warnungen, Sprache, Tasten und Infos zum Programm.|Démarrage, alertes, langue, raccourcis et infos sur le programme.
 {0} мс|{0} ms|{0} ms|{0} ms|{0} ms|{0} ms
@@ -718,7 +718,7 @@ Windows предлагает драйвер новее. Он лежит в Це�
 {0}, GitHub не ответил|{0}, no reply from GitHub|{0}, GitHub no responde|{0}, GitHub não respondeu|{0}, GitHub antwortet nicht|{0}, GitHub ne répond pas
 пинг, версия, по кнопке скорость и драйверы|ping, version, on click: speed and drivers|ping, versión, con botón: velocidad y drivers|ping, versão, por botão: velocidade e drivers|Ping, Version, per Klick: Tempo und Treiber|ping, version, au clic : débit et pilotes
 Новые версии ставятся кнопкой|New versions install with one button|Versiones nuevas con un botón|Novas versões com um botão|Neue Versionen per Knopfdruck|Nouvelles versions en un clic
-Страница «Что докупить»|“What to buy” page|Página «Qué comprar»|Página “O que comprar”|Seite „Was kaufen“|Page « Quoi acheter »
+Два вида карточек на обоях|Two card views on the wallpaper|Dos vistas de tarjetas en el fondo|Duas visões dos cartões no fundo|Zwei Kartenansichten auf dem Desktop|Deux vues des cartes sur le bureau
 Скачиваю {0}%|Downloading {0}%|Descargando {0}%|Baixando {0}%|Lade {0}%|Téléchargement {0} %
 Проверяю|Checking|Comprobando|Verificando|Prüfe|Vérification
 Обновить до {0}|Update to {0}|Actualizar a {0}|Atualizar para {0}|Auf {0} aktualisieren|Passer à la {0}
