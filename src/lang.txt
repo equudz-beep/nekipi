@@ -657,17 +657,6 @@ Windows предлагает драйвер новее. Он лежит в Це�
 Карточки на обоях и оверлей в играх: что показывать, где и какого цвета.|Wallpaper cards and the in-game overlay: what to show, where and in which color.|Tarjetas del fondo y overlay en juegos: qué mostrar, dónde y de qué color.|Cartões no papel de parede e overlay nos jogos: o que mostrar, onde e em que cor.|Karten auf dem Hintergrund und Overlay im Spiel: was, wo und in welcher Farbe.|Cartes du fond d'écran et overlay en jeu : quoi afficher, où et en quelle couleur.
 Автозапуск, предупреждения, язык, быстрые клавиши и сведения о программе.|Startup, warnings, language, hotkeys and program details.|Inicio automático, avisos, idioma, teclas y datos del programa.|Inicialização, avisos, idioma, teclas e dados do programa.|Autostart, Warnungen, Sprache, Tasten und Infos zum Programm.|Démarrage, alertes, langue, raccourcis et infos sur le programme.
 {0} мс|{0} ms|{0} ms|{0} ms|{0} ms|{0} ms
-Полные тексты лицензий|Full license texts|Textos de las licencias|Textos das licenças|Volle Lizenztexte|Textes des licences
-Откроет текстовый файл с условиями авторов. Он лежит в папке программы.|Opens a text file with the authors' terms. It is in the program folder.|Abre un archivo de texto con las condiciones de los autores. Está en la carpeta del programa.|Abre um arquivo de texto com os termos dos autores. Ele fica na pasta do programa.|Öffnet eine Textdatei mit den Bedingungen der Autoren. Sie liegt im Programmordner.|Ouvre un fichier texte avec les conditions des auteurs. Il est dans le dossier du programme.
-Из чего сделана программа|What the program is made of|De qué está hecho el programa|Do que o programa é feito|Woraus das Programm besteht|De quoi est fait le programme
-Щелчок по строке откроет страницу этой части в браузере.|Click a row to open that part's page in the browser.|Haz clic en una fila para abrir su página en el navegador.|Clique em uma linha para abrir a página no navegador.|Ein Klick öffnet die Seite dieses Teils im Browser.|Cliquez sur une ligne pour ouvrir sa page dans le navigateur.
-Сама программа, код открыт|The program itself, open source|El propio programa, código abierto|O próprio programa, código aberto|Das Programm selbst, offener Quellcode|Le programme lui-même, code ouvert
-Читает температуру, нагрузку и вентиляторы|Reads temperature, load and fans|Lee temperatura, carga y ventiladores|Lê temperatura, carga e ventoinhas|Liest Temperatur, Last und Lüfter|Lit la température, la charge et les ventilateurs
-Узнаёт здоровье и температуру диска|Reads disk health and temperature|Lee la salud y la temperatura del disco|Lê a saúde e a temperatura do disco|Liest Zustand und Temperatur des Laufwerks|Lit l'état et la température du disque
-Читает температуру планок памяти|Reads memory module temperature|Lee la temperatura de la memoria|Lê a temperatura da memória|Liest die Temperatur der Speicherriegel|Lit la température de la mémoire
-Помогает двум предыдущим частям|Helps the two parts above|Ayuda a las dos partes anteriores|Ajuda as duas partes acima|Hilft den zwei Teilen darüber|Aide les deux parties ci-dessus
-Связь с устройствами USB|Talks to USB devices|Comunicación con dispositivos USB|Comunicação com dispositivos USB|Verbindung zu USB-Geräten|Communication avec les appareils USB
-Системные части Microsoft|Microsoft system parts|Componentes del sistema de Microsoft|Componentes de sistema da Microsoft|Systemteile von Microsoft|Composants système de Microsoft
 Переставить оверлей в другой угол|Move the overlay to another corner|Mover el overlay a otra esquina|Mover o overlay para outro canto|Overlay in eine andere Ecke setzen|Déplacer l'overlay dans un autre coin
 Сменить размер оверлея|Change the overlay size|Cambiar el tamaño del overlay|Mudar o tamanho do overlay|Größe des Overlays wechseln|Changer la taille de l'overlay
 Спрятать или показать карточки|Hide or show the cards|Ocultar o mostrar las tarjetas|Ocultar ou mostrar os cartões|Karten aus- oder einblenden|Masquer ou afficher les cartes
@@ -701,7 +690,6 @@ Windows предлагает драйвер новее. Он лежит в Це�
 Кадры за 10 секунд|Frames, last 10 seconds|Frames en 10 segundos|Quadros em 10 segundos|Bilder in 10 Sekunden|Images sur 10 secondes
 рывков нет|no stutters|sin tirones|sem travadas|keine Ruckler|aucune saccade
 рывков: {0}|stutters: {0}|tirones: {0}|travadas: {0}|Ruckler: {0}|saccades : {0}
-Считает полную задержку в играх|Measures full latency in games|Mide la latencia total en los juegos|Mede a latência total nos jogos|Misst die Gesamtlatenz in Spielen|Mesure la latence totale en jeu
 Что докупить|What to buy|Qué comprar|O que comprar|Was kaufen|Quoi acheter
 Докупить: {0}|Buy: {0}|Comprar: {0}|Comprar: {0}|Kaufen: {0}|À acheter : {0}
 Докупить: {0} и {1}|Buy: {0} and {1}|Comprar: {0} y {1}|Comprar: {0} e {1}|Kaufen: {0} und {1}|À acheter : {0} et {1}
@@ -745,3 +733,7 @@ Windows предлагает драйвер новее. Он лежит в Це�
 Теперь стоит версия {0}.|Version {0} is now installed.|Ahora tienes la versión {0}.|Agora está na versão {0}.|Jetzt läuft Version {0}.|La version {0} est installée.
 Вышла {0}|{0} is out|Ya está {0}|Saiu {0}|{0} ist da|{0} est sortie
 Нажми сюда, чтобы обновить программу.|Click here to update the app.|Haz clic aquí para actualizar.|Clique aqui para atualizar.|Hier klicken zum Aktualisieren.|Cliquez ici pour mettre à jour.
+Лицензии|Licenses|Licencias|Licenças|Lizenzen|Licences
+Лицензия|License|Licencia|Licença|Lizenz|Licence
+GPL 3.0, бесплатно|GPL 3.0, free|GPL 3.0, gratis|GPL 3.0, grátis|GPL 3.0, kostenlos|GPL 3.0, gratuit
+Откроет текстовый файл: условия программы и авторов частей, которые в ней работают.|Opens a text file: terms of the app and of the authors of the parts inside it.|Abre un archivo de texto: condiciones del programa y de los autores de sus partes.|Abre um arquivo de texto: condições do programa e dos autores das suas partes.|Öffnet eine Textdatei: Bedingungen des Programms und der Autoren seiner Bestandteile.|Ouvre un fichier texte : conditions du logiciel et des auteurs de ses composants.

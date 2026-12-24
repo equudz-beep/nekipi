@@ -60,9 +60,9 @@ powershell -ExecutionPolicy Bypass -File src\build.ps1
 
 The code comments and the text ids are in Russian. All translations are in `src/lang.txt`, one line per text.
 
-## Third-party components
+## Licenses
 
-Sensors are read by [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) 0.9.6 (MPL 2.0). Full latency in the detailed overlay comes from [PresentMon](https://github.com/GameTechDev/PresentMon) 2.6.1 by Intel (MIT), shipped unmodified as `PresentMon.exe`. Details are in `src/Лицензии.txt`.
+Terms of the app and of the authors of the parts inside it: `src/Лицензии.txt`.
 
 ## Feedback
 

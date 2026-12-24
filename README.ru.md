@@ -56,9 +56,9 @@
 powershell -ExecutionPolicy Bypass -File src\build.ps1
 ```
 
-## Чужие компоненты
+## Лицензии
 
-Датчики читает [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) 0.9.6 (MPL 2.0). Полную задержку в подробном оверлее считает [PresentMon](https://github.com/GameTechDev/PresentMon) 2.6.1 от Intel (MIT), он вложен без изменений как `PresentMon.exe`. Подробнее в `src/Лицензии.txt`.
+Условия программы и авторов частей, которые в ней работают: `src/Лицензии.txt`.
 
 ## Обратная связь
 
