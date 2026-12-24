@@ -1,5 +1,5 @@
 using System; using System.Collections.Generic; using System.Diagnostics; using System.Drawing; using System.IO; using System.IO.Compression; using System.Linq; using System.Reflection; using System.Runtime.InteropServices; using System.Threading; using System.Windows.Forms; using Microsoft.Win32;
-[assembly: AssemblyTitle(L.App + " Setup")] [assembly: AssemblyProduct(L.App)] [assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyTitle(L.App + " Setup")] [assembly: AssemblyProduct(L.App)] [assembly: AssemblyVersion("1.8.0.0")]
 
 static class Core {
   public const string Name = L.App, Exe = L.Exe, Un = "Uninstall.exe", Reg = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PcLiveWallpaper";
@@ -35,7 +35,7 @@ static class Core {
       File.WriteAllText(x, "<?xml version=\"1.0\" encoding=\"UTF-16\"?><Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Triggers/><Principals><Principal id=\"A\"><UserId>" + q(System.Security.Principal.WindowsIdentity.GetCurrent().Name) + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals><Settings><MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><AllowStartOnDemand>true</AllowStartOnDemand><Priority>7</Priority></Settings><Actions Context=\"A\"><Exec><Command>" + q(Path.Combine(dir, Exe)) + "</Command><WorkingDirectory>" + q(dir) + "</WorkingDirectory></Exec></Actions></Task>", System.Text.Encoding.Unicode);
       int rc = Run("schtasks.exe", "/create /tn \"" + Name + "\" /xml \"" + x + "\" /f"); File.Delete(x); if (rc != 0) throw new Exception("Не удалось создать задание запуска, код " + rc); }
     step(80); Link(Menu, dir); if (desk) Link(Desk, dir); else if (File.Exists(Desk)) File.Delete(Desk); if (auto) Link(Startup, dir); else if (File.Exists(Startup)) File.Delete(Startup);
-    using (var k = Registry.LocalMachine.CreateSubKey(Reg)) { var u = "\"" + Path.Combine(dir, Un) + "\" /uninstall"; k.SetValue("DisplayName", Name); k.SetValue("DisplayVersion", "1.7.0"); k.SetValue("DisplayIcon", Path.Combine(dir, Exe)); k.SetValue("InstallLocation", dir); k.SetValue("UninstallString", u); k.SetValue("QuietUninstallString", u + " /quiet"); k.SetValue("EstimatedSize", (int)(size / 1024), RegistryValueKind.DWord); k.SetValue("NoModify", 1, RegistryValueKind.DWord); k.SetValue("NoRepair", 1, RegistryValueKind.DWord); }
+    using (var k = Registry.LocalMachine.CreateSubKey(Reg)) { var u = "\"" + Path.Combine(dir, Un) + "\" /uninstall"; k.SetValue("DisplayName", Name); k.SetValue("DisplayVersion", "1.8.0"); k.SetValue("DisplayIcon", Path.Combine(dir, Exe)); k.SetValue("InstallLocation", dir); k.SetValue("UninstallString", u); k.SetValue("QuietUninstallString", u + " /quiet"); k.SetValue("EstimatedSize", (int)(size / 1024), RegistryValueKind.DWord); k.SetValue("NoModify", 1, RegistryValueKind.DWord); k.SetValue("NoRepair", 1, RegistryValueKind.DWord); }
     Tidy(prev, dir); step(100); }
   // убираем следы прежней установки: старое название и прежнюю папку, только свои файлы
   static void Tidy(string prev, string dir) {
@@ -87,7 +87,7 @@ static class Entry {
       if (a.Contains("/uninstall")) { var dir = Core.Installed; if (dir == null) { if (!quiet) GlassMsg.Show(null, "Программа уже удалена."); return 0; }
         if (string.Equals(Path.GetDirectoryName(me), dir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) { if (!quiet && !GlassMsg.Show(null, "Удалить " + L.App + " и настройки программы?", "Удалить", "Отмена")) return 1; var td = Path.Combine(Path.GetTempPath(), "LiveWallpaperUn-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(td); var t = Path.Combine(td, "Uninstall.exe"); File.Copy(me, t); Process.Start(new ProcessStartInfo(t, "/uninstall" + (quiet ? " /quiet" : "")) { UseShellExecute = false, WorkingDirectory = Path.GetTempPath() }); return 0; }
         Core.Remove(dir); if (!quiet) GlassMsg.Show(null, "Программа удалена."); return 0; }
-      if (quiet) { var dir = Core.Target; Core.Install(dir, Core.HadDesk, Core.HadAuto, p => { }); Core.Launch(dir); return 0; }
+      if (quiet) { var dir = Core.Target; try { Core.Install(dir, Core.HadDesk, Core.HadAuto, p => { }); } finally { if (File.Exists(Path.Combine(dir, Core.Exe))) Core.Launch(dir); } return 0; }
       Application.Run(new Wizard()); return 0;
     } catch (Exception e) { if (!quiet) GlassMsg.Show(null, e.Message); return 2; } }
 }

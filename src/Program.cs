@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 using System.Drawing.Imaging; using System.Drawing.Text; using System.IO; using System.Reflection; using System.Linq; using System.Runtime.InteropServices;
 using System.Text; using System.Threading; using System.Windows.Forms; using LibreHardwareMonitor.Hardware;
 
-[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("1.7.0.0")]
+[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("1.8.0.0")]
 
 static class N {
   public delegate bool EnumProc(IntPtr h, IntPtr l);
@@ -154,7 +154,7 @@ class App : ApplicationContext {
   readonly List<Wall> walls = new List<Wall>(); readonly System.Windows.Forms.Timer tm = new System.Windows.Forms.Timer { Interval = 1000 }; readonly NotifyIcon tray;
   volatile Snap snap; volatile bool covered, stop; string wp = Desk.Stamp(); int wt; string lay; int bad;
   public App() {
-    menu.Items.Add("", null, (s, e) => OpenSettings()); menu.Items.Add("", null, (s, e) => { OpenSettings(); sf.Show("Проверка", "Проверка ПК"); }); menu.Items.Add("", null, (s, e) => Hide(!off)); menu.Items.Add("", null, (s, e) => Quit()); tray = new NotifyIcon { Icon = Program.Ico, ContextMenuStrip = menu, Visible = true }; Names(); tray.DoubleClick += (s, e) => OpenSettings();
+    menu.Items.Add("", null, (s, e) => OpenSettings()); menu.Items.Add("", null, (s, e) => { OpenSettings(); sf.Show("Проверка", "Проверка ПК"); }); menu.Items.Add("", null, (s, e) => Hide(!off)); menu.Items.Add("", null, (s, e) => Quit()); tray = new NotifyIcon { Icon = Program.Ico, ContextMenuStrip = menu, Visible = true }; Names(); tray.DoubleClick += (s, e) => OpenSettings(); tray.BalloonTipClicked += (s, e) => { if (!aboutTip) return; OpenSettings(); sf.Show("Программа", "О программе"); }; var mine = Upd.Mine.ToString(); if (Cfg.Ver != "" && Cfg.Ver != mine) hello = true; if (Cfg.Ver != mine) { Cfg.Ver = mine; Cfg.Save(); }
     Games.Done = g => played = g; Fps.Kill(); GamePing.Kill(); Lag.Kill(); over = new Overlay(); keys = new Hot { Press = i => { if (i == Hot.Open) OpenSettings(); else if (i == Hot.Cards) Hide(!off); else if (i > Hot.Cards) { OpenSettings(); if (i == Hot.Check) sf.Show("Проверка", "Проверка ПК"); else sf.Show("Состояние", i == Hot.Who ? "Кто грузит ПК" : "Скорость"); } else { over.Press(i); Over(); if (sf != null) sf.OverChanged(); } } }; Over(); new Thread(Loop) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start(); Build(); tm.Tick += (s, e) => { try { Tick(); } catch (Exception x) { Program.Log(x); } }; tm.Start(); }
   readonly ContextMenuStrip menu = new ContextMenuStrip { Renderer = new DarkMenu(), Font = new Font("Segoe UI", 10f) };
   void Names() { menu.Items[0].Text = L.T("Открыть"); menu.Items[1].Text = L.T("Проверить компьютер"); menu.Items[2].Text = L.T(off ? "Показать карточки" : "Спрятать карточки"); menu.Items[3].Text = L.T("Закрыть программу"); Say(); }
@@ -164,6 +164,13 @@ class App : ApplicationContext {
   bool off; void Hide(bool v) { off = v; Names(); Build(); } // спрятать карточки до следующего запуска или пока не вернут
   // сменили язык: окно открываем заново на том же месте, карточки перерисуются сами
   void Relang() { Names(); var at = sf.Location; sf.Close(); OpenSettings(); sf.Location = at; sf.Show("Программа", "Настройки"); foreach (var w in walls) w.Update(snap); }
+  // раз в день узнаём, вышла ли новая версия; о каждой говорим один раз
+  bool hello, aboutTip; DateTime askAt = DateTime.Now.AddSeconds(40); volatile bool asked;
+  void Tip(int ms, string head, string text, ToolTipIcon ic, bool about = false) { aboutTip = about; tray.ShowBalloonTip(ms, L.T(head), L.T(text), ic); }
+  void News() {
+    if (hello) { hello = false; Tip(8000, "Программа обновлена", "Теперь стоит версия " + SettingsForm.Ver + ".", ToolTipIcon.None, true); }
+    if (DateTime.Now >= askAt) { askAt = DateTime.Now.AddHours(24); new Thread(() => { Upd.Tidy(); if (!Cfg.Upd) return; if (!Upd.Ask()) askAt = DateTime.Now.AddHours(3); asked = true; }) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start(); }
+    if (!asked) return; asked = false; if (sf != null) sf.UpdChanged(); var n = Upd.New; if (n != null && Cfg.UpdSeen != n.Name) { Cfg.UpdSeen = n.Name; Cfg.Save(); Tip(10000, "Вышла " + L.App + " " + n.Name, "Нажми сюда, чтобы обновить программу.", ToolTipIcon.None, true); } }
   SettingsForm sf; DateTime warned; bool wasHot;
   // окно должно выйти вперёд, даже если открыта другая программа
   static void Front(Form f) { if (f.WindowState == FormWindowState.Minimized) f.WindowState = FormWindowState.Normal; f.TopMost = true; f.TopMost = false; f.Activate(); }
@@ -176,9 +183,9 @@ class App : ApplicationContext {
   void Build() { foreach (var w in walls) try { w.Dispose(); } catch { } walls.Clear(); lay = Lay(); if (off) return; foreach (var s in Screen.AllScreens) { var w = new Wall(s) { S = snap }; if (!w.Attach()) { w.Dispose(); continue; } walls.Add(w); } }
   static bool Hidden(Screen s) { var f = N.GetForegroundWindow(); if (f == IntPtr.Zero) return false; var b = new StringBuilder(64); N.GetClassName(f, b, 64); var c = b.ToString(); if (c == "Progman" || c == "WorkerW") return false; N.RECT r; if (!N.GetWindowRect(f, out r)) return false; var a = s.WorkingArea; return r.L <= a.Left && r.T <= a.Top && r.R >= a.Right && r.B >= a.Bottom; }
   void Tick() {
-    if (Program.ExitAsk.WaitOne(0)) { Quit(); return; } if (Program.OpenAsk.WaitOne(0)) OpenSettings(); try { Over(); } catch (Exception x) { Program.Log(x); }
-    var pg = played; if (pg != null) { played = null; if (sf != null) sf.GameDone(); if (Cfg.Report) tray.ShowBalloonTip(8000, L.T(pg.Name + ": отчёт готов"), L.T("Процессор до " + Hist.D(pg.Cpu) + ", видеокарта до " + Hist.D(pg.Gpu) + ". " + Games.Say(pg)), ToolTipIcon.None); }
-    var sn = snap; if (sn != null) { if (sn.Hot && !wasHot && Cfg.Notify && (DateTime.Now - warned).TotalMinutes > 10) { warned = DateTime.Now; tray.ShowBalloonTip(8000, L.T("Перегрев"), L.T(sn.Text), ToolTipIcon.Warning); } wasHot = sn.Hot; } if (wt % 3 == 0) Say(); if (off) { wt++; covered = sf == null; return; }
+    if (Program.ExitAsk.WaitOne(0)) { Quit(); return; } if (Program.OpenAsk.WaitOne(0)) OpenSettings(); try { Over(); } catch (Exception x) { Program.Log(x); } News();
+    var pg = played; if (pg != null) { played = null; if (sf != null) sf.GameDone(); if (Cfg.Report) Tip(8000, pg.Name + ": отчёт готов", "Процессор до " + Hist.D(pg.Cpu) + ", видеокарта до " + Hist.D(pg.Gpu) + ". " + Games.Say(pg), ToolTipIcon.None); }
+    var sn = snap; if (sn != null) { if (sn.Hot && !wasHot && Cfg.Notify && (DateTime.Now - warned).TotalMinutes > 10) { warned = DateTime.Now; Tip(8000, "Перегрев", sn.Text, ToolTipIcon.Warning); } wasHot = sn.Hot; } if (wt % 3 == 0) Say(); if (off) { wt++; covered = sf == null; return; }
     bool lost = walls.Count == 0 || walls.Any(w => !N.IsWindow(w.Handle) || !N.IsWindow(w.Host));
     if (lost || lay != Lay()) { if (++bad >= 3) { bad = 0; Build(); } return; } bad = 0;
     if (++wt % 5 == 0) { var p = Desk.Stamp(); if (p != wp) { wp = p; if (sf != null) sf.WallChanged(); foreach (var w in walls) { w.LoadBg(); w.Update(snap); } } }
@@ -199,7 +206,7 @@ static class Program {
     try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
     Cfg.Load(); var la = a.FirstOrDefault(z => z.StartsWith("lang=")); a = a.Where(z => z != la).ToArray(); L.Set(la != null ? la.Substring(5) : Cfg.Lang); OpenAsk = new EventWaitHandle(false, EventResetMode.AutoReset, "PcLiveWallpaperSettings"); ExitAsk = new EventWaitHandle(false, EventResetMode.AutoReset, "PcLiveWallpaperExit");
     if (a.Length >= 4 && a[0].StartsWith("--ui")) { // снимки окон на чужих обоях: --ui папка картинка расположение
-      Desk.TestFile = a[2]; Desk.TestPos = int.Parse(a[3]); Cfg.Auto = true; Doctor.Example = a[0] == "--uiexample"; Render(a[1] + "-cards.png", a[0] == "--ui"); // --uilive: с настоящими датчиками
+      Desk.TestFile = a[2]; Desk.TestPos = int.Parse(a[3]); Cfg.Auto = true; Doctor.Example = a[0] == "--uiexample"; if (Doctor.Example) { foreach (var q in Cfg.Ov.Keys.ToArray()) Cfg.Ov[q] = true; Cfg.OvCorner = 0; Cfg.OvView = 0; } Render(a[1] + "-cards.png", a[0] == "--ui"); // --uilive: с настоящими датчиками
       SettingsForm.Shots(demoS, a[1]); SettingsForm.SelfTest(demoS, a[1] + "-test.txt"); GlassForm.Test(new ColorPick(Cfg.Accent) { Icon = Ico }, a[1] + "-color.png"); File.WriteAllLines(a[1] + "-miss.txt", L.Miss.ToArray()); if (a.Length > 4) { var f = new SettingsForm(() => { }, () => demoS, null); GlassForm.Test(f, a[1] + "-before.png", true); var s0 = Desk.Stamp(); Desk.TestFile = a[4]; File.WriteAllText(a[1] + "-changed.txt", (s0 != Desk.Stamp()).ToString()); f.WallChanged(); GlassForm.Test(f, a[1] + "-after.png"); } Environment.Exit(0); }
     if (a.Length >= 2 && a[0] == "--render") { Render(a[1], a.Length > 2); return; }
     if (a.Length == 2 && a[0] == "--advice") { Advice.Try(a[1]); return; }

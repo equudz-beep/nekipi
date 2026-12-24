@@ -20,6 +20,7 @@ The name is Russian for “don't boil”. NEKIPI shows your PC status right on t
 - **Headroom before overheating.** See how many degrees the processor and graphics card have left.
 - **Hints.** Hover over a reading and the bottom of the window explains it in plain words.
 - **One-click report.** All checks and the parts list as text, handy to send to a friend or a technician.
+- **One-click updates.** Once a day the app checks whether a new version is out and shows an Update button. Nothing installs without your click.
 - **Internet speed test.** One button: download, upload and what it is enough for.
 - **Six languages.** English, Spanish, Portuguese, German, French and Russian. The language comes from Windows, and you can change it on the App page.
 
@@ -32,7 +33,7 @@ Some data in the overlay, checkup, advice and history screenshots is sample data
 
 ## Install
 
-1. Download `Nekipi-Setup.exe` from Releases.
+1. Download the latest [`Nekipi-Setup.exe`](https://github.com/equudz-beep/nekipi/releases/latest/download/Nekipi-Setup.exe).
 2. Run it and press Install.
 3. To see the processor temperature, install the free [PawnIO](https://pawnio.eu/) driver. The installer tells you if it is missing.
 
@@ -47,7 +48,7 @@ So far it has been tested on one PC with an AMD processor and graphics card. If 
 - Startup items are turned off the same way Task Manager does it, and can be turned back on.
 - The overlay is a separate window on top of the game. Nothing is injected into the game, and the app does not read its memory or files. Frames are counted from events that Windows itself reports. The overlay is not visible in exclusive full screen: choose Borderless in the game.
 - Administrator rights are needed for the processor sensor and the frame counter.
-- The app only goes online to ping 8.8.8.8 or 77.88.8.8, and the server of your game while the overlay shows game ping. The speed test runs only when you press its button: it uses Selectel, OVH and Cloudflare servers and up to 450 MB of traffic. Newer drivers are searched for by Windows Update itself, also only when you press a button. The app itself never sends your PC data anywhere.
+- The app only goes online to ping 8.8.8.8 or 77.88.8.8, and the server of your game while the overlay shows game ping. Once a day it asks GitHub for the latest version number, you can turn this off in settings. The speed test runs only when you press its button: it uses Selectel, OVH and Cloudflare servers and up to 450 MB of traffic. Newer drivers are searched for by Windows Update itself, also only when you press a button. The app itself never sends your PC data anywhere.
 
 ## Build
 
