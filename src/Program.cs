@@ -117,7 +117,7 @@ class Sensors {
   }
   public static Snap Sum(Part[] ps) {
     var l = Worst(ps.Select(p => p.Level).ToArray()); var t = ps.Where(p => p.Advice != "").OrderByDescending(p => p.Level == Lv.None ? -1 : (int)p.Level).Select(p => p.Advice).Take(2).ToArray();
-    return new Snap { Parts = ps, Level = l, Head = l == Lv.Good ? "Всё хорошо" : l == Lv.Mid ? "Нормально" : l == Lv.Bad ? "Плохо" : "Нет данных", Text = t.Length > 0 ? string.Join("\n", t) : "Компьютер не перегревается, запас есть. Делать ничего не нужно." }; }
+    return new Snap { Parts = ps, Level = l, Head = l == Lv.Good ? "Всё хорошо" : l == Lv.Mid ? "Нормально" : l == Lv.Bad ? "Плохо" : "Нет данных", Text = t.Length > 0 ? string.Join("\n", t) : l == Lv.None ? "Датчики пока не отвечают, подожди немного." : "Компьютер не перегревается, запас есть. Делать ничего не нужно." }; }
 }
 
 // Окно только под панели: лежит между обоями и значками, сами обои не меняет.

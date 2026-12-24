@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.Drawing; using System.Drawing.Drawing2D; using System.Drawing.Text; using System.Linq;
 
 static class Draw {
-  const int WB = 804, WS = 580; public static int W0 { get { return Cfg.Small ? WS : WB; } } const int HeadH = 140, CardH = 164, Gap = 10;
+  const int WB = 804, WS = 680; public static int W0 { get { return Cfg.Small ? WS : WB; } } const int HeadH = 124, CardH = 148, Gap = 10;
   static readonly Color Ink = Color.FromArgb(250, 245, 255), Ink2 = Color.FromArgb(205, 190, 218);
   static Color Data { get { return Cfg.Accent; } }
   static Color C(Lv l) { return l == Lv.Good ? Color.FromArgb(61, 220, 132) : l == Lv.Mid ? Color.FromArgb(250, 190, 60) : l == Lv.Bad ? Color.FromArgb(255, 98, 98) : Color.FromArgb(170, 160, 180); }
@@ -28,14 +28,14 @@ static class Draw {
       else { g.DrawLine(p, x + d * .5f, y + d * .25f, x + d * .5f, y + d * .55f); g.DrawLine(p, x + d * .5f, y + d * .74f, x + d * .5f, y + d * .745f); } } }
   // на экранах ниже 1440 точек компактный вид уменьшаем слабее, иначе мелкий текст не прочитать
   public static float Zoom(float screen) { float b = screen / 1440f; return Cfg.Small ? Math.Max(b, .9f) : b; }
-  public const int SmHead = 88, SmRow = 68, SmTop = 84;
+  public const int SmHead = 100, SmRow = 78, SmTop = 92;
   public static int Height { get { int n = Cfg.Show.Count(p => p.Value); bool top = Cfg.Show["top"]; return Cfg.Small ? SmHead + (n - (top ? 1 : 0)) * SmRow + (top ? SmTop : 0) + 8 : HeadH + n * (CardH + Gap); } }
   static string Mb(float? v) { return !v.HasValue ? "нет данных" : v < 1 ? (v.Value * 1000).ToString("0") + " Кбит/с" : v.Value.ToString(v < 10 ? "0.0" : "0") + " Мбит/с"; }
   public static void All(Graphics g, Snap s) {
     g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
     if (s == null) { T(g, "Читаю датчики…", Cfg.Small ? 28 : 40, Ink, Cfg.Small ? 24 : 30, Cfg.Small ? 24 : 40, true); return; }
     if (Cfg.Small) { Compact(g, s); return; }
-    Icon(g, s.Level, 28, 20, 46); T(g, s.Head, 42, Ink, 90, 12, true); T(g, s.Text, 20, Ink2, 30, 76, false, false, WB - 60, 58);
+    bool one = s.Text.IndexOf('\n') < 0; float t0 = one ? 8 : 0; Icon(g, s.Level, 28, 15 + t0, 46); T(g, s.Head, 42, Ink, 90, 7 + t0, true); T(g, s.Text, 20, Ink2, 30, 65 + t0, false, false, WB - 60, 56); if (s.Level != Lv.Bad) Room(g, s, WB - 30, 14 + t0);
     float y = HeadH + Gap; foreach (var p in s.Parts) if (Cfg.Show[p.Key]) { Card(g, p, y); y += CardH + Gap; }
     if (Cfg.Show["top"]) Top(g, s, y); }
   // компактный вид: одна панель, строка на деталь, цветом выделена только строка с проблемой
@@ -43,42 +43,44 @@ static class Draw {
   static void Say(string advice, out string why, out string act) { var a = L.T(advice); int i = a.IndexOf(". "); why = (i < 0 ? a : a.Substring(0, i)).TrimEnd('.'); act = i < 0 ? null : a.Substring(i + 2); }
   static void Compact(Graphics g, Snap s) {
     string act = null, why; foreach (var p in s.Parts.Where(z => z.Level == Lv.Mid || z.Level == Lv.Bad).OrderByDescending(z => (int)z.Level)) { Say(p.Advice, out why, out act); if (act != null) break; }
-    Icon(g, s.Level, 24, 24, 40);
-    if (act != null) { T(g, s.Head, 28, Ink, 78, 11, true); bool one = Wd(g, act, 17, false) <= WS - 104; T(g, act, one ? 17 : 14.5f, Ink2, 78, one ? 49 : 44, false, false, WS - 104, one ? 0 : 42); }
-    else { T(g, s.Head, 34, Ink, 78, 20, true); var a = s.Parts.Where(z => (z.Key == "cpu" || z.Key == "gpu") && z.Temp.HasValue).Select(z => (z.Key == "cpu" ? Sensors.CpuHot : Sensors.GpuHot) - z.Temp.Value).ToArray(); if (a.Length > 0 && a.Min() > 0) { T(g, "до перегрева", 15, Ink2, WS - 26, 20, false, true); T(g, "ещё " + Math.Ceiling(a.Min()).ToString("0") + "°", 20, Ink, WS - 26, 38, true, true); } }
+    Icon(g, s.Level, 26, 27, 46);
+    if (act != null) { T(g, s.Head, 32, Ink, 88, 11, true); bool one = Wd(g, act, 19, false) <= WS - 116; T(g, act, one ? 19 : 17, Ink2, 88, one ? 56 : 51, false, false, WS - 116, one ? 0 : 48); }
+    else { T(g, s.Head, 40, Ink, 88, 21, true); Room(g, s, WS - 30, 24); }
     float y = SmHead; foreach (var p in s.Parts) if (Cfg.Show[p.Key]) { Line(g, p, y); y += SmRow; }
-    if (Cfg.Show["top"]) { Sep(g, y); Ui.Glyph(g, Gl("top"), 24, Data, new RectangleF(24, y + 26, 28, 30)); Most(g, "Грузит процессор", s.TopCpu, y + 12, v => v.ToString(v < 10 ? "0.0" : "0") + "%"); Most(g, "Занимает память", s.TopRam, y + 43, v => v.ToString("0.0") + " ГБ"); } }
-  static void Sep(Graphics g, float y) { using (var p = new Pen(Color.FromArgb(26, 255, 255, 255), 1)) g.DrawLine(p, 24, y, WS - 24, y); }
-  static void Most(Graphics g, string t, Row[] r, float y, Func<float, string> f) { Fit(g, t, 16, Ink2, 66, y + 2, 150, 13); bool no = r == null || r.Length == 0; T(g, no ? "Считаю…" : r[0].Name, 18, no ? Ink2 : Ink, 224, y, false, false, 250); if (!no) T(g, f(r[0].V), 18, Ink, WS - 26, y, true, true); }
+    if (Cfg.Show["top"]) { Sep(g, y); Ui.Glyph(g, Gl("top"), 28, Data, new RectangleF(26, y + 30, 32, 34)); Most(g, "Грузит процессор", s.TopCpu, y + 14, v => v.ToString(v < 10 ? "0.0" : "0") + "%"); Most(g, "Занимает память", s.TopRam, y + 50, v => v.ToString("0.0") + " ГБ"); } }
+  static void Room(Graphics g, Snap s, float x, float y) { var a = s.Parts.Where(z => (z.Key == "cpu" || z.Key == "gpu") && z.Temp.HasValue).Select(z => (z.Key == "cpu" ? Sensors.CpuHot : Sensors.GpuHot) - z.Temp.Value).ToArray(); if (a.Length > 0 && a.Min() > 0) { T(g, "до перегрева", 18, Ink2, x, y, false, true); T(g, "ещё " + Math.Ceiling(a.Min()).ToString("0") + "°", 24, Ink, x, y + 22, true, true); } }
+  static void Sep(Graphics g, float y) { using (var p = new Pen(Color.FromArgb(26, 255, 255, 255), 1)) g.DrawLine(p, 26, y, WS - 26, y); }
+  static void Most(Graphics g, string t, Row[] r, float y, Func<float, string> f) { Fit(g, t, 18, Ink2, 72, y + 2, 170, 15); bool no = r == null || r.Length == 0; T(g, no ? "Считаю…" : r[0].Name, 20, no ? Ink2 : Ink, 254, y, false, false, 290); if (!no) T(g, f(r[0].V), 20, Ink, WS - 30, y, true, true); }
   static string Known(params string[] a) { return string.Join("  ·  ", a.Where(z => !string.IsNullOrEmpty(z) && !z.Contains("нет данных"))); }
   static void Line(Graphics g, Part p, float y) {
-    bool net = p.Key == "net", ram = p.Key == "ram", bad = p.Level == Lv.Mid || p.Level == Lv.Bad; Sep(g, y); Ui.Glyph(g, Gl(p.Key), 24, bad ? C(p.Level) : Data, new RectangleF(24, y + 19, 28, 30));
-    var big = ram ? (p.Load.HasValue ? p.Load.Value.ToString("0") + "%" : "—") : p.Temp.HasValue ? p.Temp.Value.ToString("0") + (net ? "" : "°") : "—"; float r = WS - 26; if (net && p.Temp.HasValue) { T(g, "мс", 17, Ink2, r, y + 29, false, true); r -= Wd(g, "мс", 17, false) + 5; }
-    T(g, big, 36, p.Main == Lv.Mid || p.Main == Lv.Bad ? C(p.Main) : Ink, r, y + 9, true, true); T(g, p.Title, 21, Ink, 66, y + 9, true);
-    if (bad && p.Advice != "") { string why, act; Say(p.Advice, out why, out act); Fit(g, why, 16, C(p.Level), 66, y + 37, 396, 13); return; }
-    Fit(g, p.Key == "cpu" ? !p.Temp.HasValue ? "Датчик пока недоступен" : Known(p.Detail.Replace("Частота: ", ""), p.Detail2.Replace("Расход: ", "")) : net ? p.Detail2 == "без потерь" ? "Пинг, без потерь" : p.Detail2 : Known(p.Detail), 16, Ink2, 66, y + 37, 232, 13);
-    const float bx = 306, bw = 148; if (net) { for (int i = 0; i < 2; i++) { var z = i == 0 ? p.Load : p.Up; if (!z.HasValue) continue; var v = Mb(z); float k = Wd(g, v, 15, true); Fit(g, i == 0 ? "загрузка" : "отдача", 15, Ink2, bx, y + 12 + i * 24, bw - k - 6, 11); T(g, v, 15, Ink, bx + bw, y + 12 + i * 24, true, true); } return; }
-    float? full = p.Key == "ssd" ? p.Used : p.Load; if (!full.HasValue) return; if (!ram) { T(g, p.Key == "ssd" ? "занято" : "нагрузка", 15, Ink2, bx, y + 12); T(g, full.Value.ToString("0") + "%", 15, Ink, bx + bw, y + 12, true, true); }
-    float by = ram ? y + 30 : y + 40; Ui.Fill(g, new RectangleF(bx, by, bw, 8), 8, Color.FromArgb(60, Data)); if (full > 0) Ui.Fill(g, new RectangleF(bx, by, Math.Max(8, bw * Math.Min(100, full.Value) / 100), 8), 8, Data); }
+    bool net = p.Key == "net", ram = p.Key == "ram", bad = p.Level == Lv.Mid || p.Level == Lv.Bad; Sep(g, y); Ui.Glyph(g, Gl(p.Key), 28, bad ? C(p.Level) : Data, new RectangleF(26, y + 22, 32, 34));
+    var big = ram ? (p.Load.HasValue ? p.Load.Value.ToString("0") + "%" : "—") : p.Temp.HasValue ? p.Temp.Value.ToString("0") + (net ? "" : "°") : "—"; float r = WS - 30; if (net && p.Temp.HasValue) { T(g, "мс", 19, Ink2, r, y + 35, false, true); r -= Wd(g, "мс", 19, false) + 5; }
+    T(g, big, 42, p.Main == Lv.Mid || p.Main == Lv.Bad ? C(p.Main) : Ink, r, y + 10, true, true); T(g, p.Title, 24, Ink, 72, y + 9, true);
+    if (bad && p.Advice != "") { string why, act; Say(p.Advice, out why, out act); Fit(g, why, 18, C(p.Level), 72, y + 42, 462, 15); return; }
+    Fit(g, p.Key == "cpu" ? !p.Temp.HasValue ? "Датчик пока недоступен" : Known(p.Detail.Replace("Частота: ", ""), p.Detail2.Replace("Расход: ", "")) : net ? p.Detail2 == "без потерь" ? "Пинг, без потерь" : p.Detail2 : Known(p.Detail), 18, Ink2, 72, y + 42, 272, 15);
+    const float bx = 358, bw = 172; if (net) { for (int i = 0; i < 2; i++) { var z = i == 0 ? p.Load : p.Up; if (!z.HasValue) continue; var v = Mb(z); float k = Wd(g, v, 17, true); Fit(g, i == 0 ? "загрузка" : "отдача", 17, Ink2, bx, y + 13 + i * 28, bw - k - 6, 13); T(g, v, 17, Ink, bx + bw, y + 13 + i * 28, true, true); } return; }
+    float? full = p.Key == "ssd" ? p.Used : p.Load; if (!full.HasValue) return; if (!ram) { T(g, p.Key == "ssd" ? "занято" : "нагрузка", 17, Ink2, bx, y + 14); T(g, full.Value.ToString("0") + "%", 17, Ink, bx + bw, y + 14, true, true); }
+    float by = ram ? y + 34 : y + 46; Ui.Fill(g, new RectangleF(bx, by, bw, 10), 10, Color.FromArgb(60, Data)); if (full > 0) Ui.Fill(g, new RectangleF(bx, by, Math.Max(10, bw * Math.Min(100, full.Value) / 100), 10), 10, Data); }
   static void Top(Graphics g, Snap s, float y) {
-    Head(g, "top", "Кто грузит ПК", y); List(g, "Процессор", s.TopCpu, 30, y, v => v.ToString(v < 10 ? "0.0" : "0") + "%"); List(g, "Память", s.TopRam, 424, y, v => v.ToString("0.0") + " ГБ"); }
-  static void List(Graphics g, string t, Row[] r, float x, float y, Func<float, string> f) {
-    T(g, t, 18, Ink2, x, y + 46); if (r == null || r.Length == 0) { T(g, "Считаю…", 20, Ink2, x, y + 72); return; }
-    for (int i = 0; i < Math.Min(3, r.Length); i++) { T(g, r[i].Name, 20, Ink, x, y + 72 + i * 27, false, false, 250); T(g, f(r[i].V), 20, Ink, x + 350, y + 72 + i * 27, true, true); } }
+    List(g, "cpu", "Грузит процессор", s.TopCpu, 28, y, v => v.ToString(v < 10 ? "0.0" : "0") + "%"); List(g, "ram", "Занимает память", s.TopRam, 422, y, v => v.ToString("0.0") + " ГБ"); }
+  static void List(Graphics g, string k, string t, Row[] r, float x, float y, Func<float, string> f) {
+    Ui.Glyph(g, Gl(k), 24, Data, new RectangleF(x, y + 12, 28, 32)); T(g, t, 24, Ink, x + 38, y + 11, true); if (r == null || r.Length == 0) { T(g, "Считаю…", 20, Ink2, x + 2, y + 54); return; }
+    for (int i = 0; i < Math.Min(3, r.Length); i++) { T(g, r[i].Name, 20, Ink2, x + 2, y + 52 + i * 29, false, false, 250); T(g, f(r[i].V), 20, Ink, x + 352, y + 52 + i * 29, true, true); } }
   static void Card(Graphics g, Part p, float y) {
-    const float w = WB; bool net = p.Key == "net", t = p.HistIsTemp; Head(g, p.Key, p.Title, y); T(g, p.Model, 20, Ink2, 66 + Wd(g, p.Title, 26, true) + 14, y + 15);
-    T(g, Word(p.Level), 24, Ink, w - 30, y + 11, true, true); Icon(g, p.Level, w - 30 - Wd(g, Word(p.Level), 24, true) - 36, y + 14, 27);
-    var big = net ? (p.Temp.HasValue ? p.Temp.Value.ToString("0") : "—") : t ? (p.Temp.HasValue ? p.Temp.Value.ToString("0") + "°" : "—") : (p.Load.HasValue ? p.Load.Value.ToString("0") + "%" : "—");
-    T(g, big, 58, Ink, 28, y + 42, true); if (net && p.Temp.HasValue) T(g, "мс", 24, Ink2, 34 + Wd(g, big, 58, true), y + 79);
-    const float bx = 200, bw = 250;
-    if (net) { T(g, "Загрузка", 20, Ink2, bx, y + 56); T(g, Mb(p.Load), 20, Ink, bx + bw, y + 56, true, true); T(g, "Отдача", 20, Ink2, bx, y + 86); T(g, Mb(p.Up), 20, Ink, bx + bw, y + 86, true, true); }
-    else { T(g, p.Key == "ssd" ? "Активность" : p.Key == "ram" ? "Занято" : "Нагрузка", 20, Ink2, bx, y + 56); T(g, p.Load.HasValue ? p.Load.Value.ToString("0") + "%" : "нет", 20, Ink, bx + bw, y + 56, true, true);
-      using (var a = Round(new RectangleF(bx, y + 91, bw, 13), 13)) using (var b = new SolidBrush(Color.FromArgb(70, Data))) g.FillPath(b, a);
-      if (p.Load > 0) using (var a = Round(new RectangleF(bx, y + 91, Math.Max(13, bw * Math.Min(100, p.Load.Value) / 100), 13), 13)) using (var b = new SolidBrush(Data)) g.FillPath(b, a); }
-    string cap = !p.Max.HasValue ? "" : net ? "10 мин, макс. " + Mb(p.Max) : "10 мин, макс. за час " + p.Max.Value.ToString("0") + (t ? "°" : "%"); float cw = cap == "" ? 0 : Wd(g, cap, 17, false);
-    T(g, cap, 17, Ink2, w - 30, y + 127, false, true); T(g, p.Detail2 == "" ? p.Detail : p.Detail + "  ·  " + p.Detail2, 20, Ink2, 30, y + 124, false, false, w - 60 - cw - 14);
-    float hx = 490, hw = w - 520, hy = y + 52, hh = 62; using (var ax = new Pen(Color.FromArgb(60, 255, 255, 255), 1)) g.DrawLine(ax, hx, hy + hh, hx + hw, hy + hh);
-    if (p.Hist.Count > 1) { var now = DateTime.Now; float lo = t && !net ? 20 : 0, hi = net ? Math.Max(1, p.Hist.Max(q => q.V)) : 100; Func<Pt, PointF> m = q => new PointF(hx + hw * (1 - (float)((now - q.T).TotalSeconds / 600)), hy + hh * (1 - Math.Max(0, Math.Min(1, (q.V - lo) / (hi - lo)))));
+    const float w = WB; bool net = p.Key == "net", ram = p.Key == "ram", ssd = p.Key == "ssd", t = p.HistIsTemp, ok = p.Level == Lv.Good; Head(g, p.Key, p.Title, y); T(g, p.Model.Replace(", трафик сейчас", ""), 20, Ink2, 66 + Wd(g, p.Title, 26, true) + 14, y + 15);
+    // слово пишем только там, где есть на что посмотреть; когда всё хорошо, хватает галочки
+    if (!ok) T(g, Word(p.Level), 24, Ink, w - 30, y + 11, true, true); Icon(g, p.Level, w - 30 - (ok ? 24 : Wd(g, Word(p.Level), 24, true) + 36), y + 14, ok ? 24 : 27);
+    var big = ram ? (p.Load.HasValue ? p.Load.Value.ToString("0") + "%" : "—") : p.Temp.HasValue ? p.Temp.Value.ToString("0") + (net ? "" : "°") : "—";
+    T(g, big, 58, p.Main == Lv.Mid || p.Main == Lv.Bad ? C(p.Main) : Ink, 28, y + 36, true); if (net && p.Temp.HasValue) T(g, "мс", 24, Ink2, 34 + Wd(g, big, 58, true), y + 73);
+    const float bx = 200, bw = 250; string d1 = p.Detail, d2 = p.Detail2;
+    if (net) { T(g, "Загрузка", 20, Ink2, bx, y + 49); T(g, Mb(p.Load), 20, Ink, bx + bw, y + 49, true, true); T(g, "Отдача", 20, Ink2, bx, y + 78); T(g, Mb(p.Up), 20, Ink, bx + bw, y + 78, true, true); }
+    else { float? full = ssd ? p.Used : p.Load; string cap1 = full.HasValue ? full.Value.ToString("0") + "%" : "нет"; if (ram && full.HasValue && d1.StartsWith("Занято ")) { cap1 = d1.Substring(7); d1 = ""; } T(g, ram || ssd ? "Занято" : "Нагрузка", 20, Ink2, bx, y + 49); T(g, cap1, 20, Ink, bx + bw, y + 49, true, true);
+      Ui.Fill(g, new RectangleF(bx, y + 84, bw, 13), 13, Color.FromArgb(70, Data)); if (full > 0) Ui.Fill(g, new RectangleF(bx, y + 84, Math.Max(13, bw * Math.Min(100, full.Value) / 100), 13), 13, Data); }
+    float? mx = p.Hist.Count > 0 ? p.Hist.Max(q => q.V) : (float?)null; string cap = !mx.HasValue ? "" : net ? "трафик за 10 мин, до " + Mb(mx) : "за 10 мин, до " + mx.Value.ToString("0") + (t ? "°" : "%"); float cw = cap == "" ? 0 : Wd(g, cap, 18, false);
+    T(g, cap, 18, Ink2, w - 30, y + 112, false, true); T(g, string.Join("  ·  ", new[] { d1, d2, ssd && p.Load.HasValue ? "Активность " + p.Load.Value.ToString("0") + "%" : "" }.Where(z => z != "")), 20, Ink2, 30, y + 110, false, false, w - 60 - cw - 14);
+    float hx = 490, hw = w - 520, hy = y + 46, hh = 60; using (var ax = new Pen(Color.FromArgb(60, 255, 255, 255), 1)) g.DrawLine(ax, hx, hy + hh, hx + hw, hy + hh);
+    float lo = t ? 20 : 0, hi = net ? Math.Max(1, mx ?? 1) : 100; if (p.Key == "cpu" || p.Key == "gpu") { float hot = p.Key == "cpu" ? Sensors.CpuHot : Sensors.GpuHot, ly = hy + hh * (1 - (hot - lo) / (hi - lo)); using (var q = new Pen(Color.FromArgb(120, C(Lv.Bad)), 1) { DashPattern = new[] { 5f, 5f } }) g.DrawLine(q, hx, ly, hx + hw, ly); } // красный пунктир: здесь начинается перегрев
+    if (p.Hist.Count > 1) { var now = DateTime.Now; Func<Pt, PointF> m = q => new PointF(hx + hw * (1 - (float)((now - q.T).TotalSeconds / 600)), hy + hh * (1 - Math.Max(0, Math.Min(1, (q.V - lo) / (hi - lo)))));
       int step = Math.Max(1, p.Hist.Count / 280); var pts = p.Hist.Where((q, i) => i % step == 0).Select(m).ToList(); pts.Add(m(p.Hist[p.Hist.Count - 1]));
       var poly = new List<PointF>(pts); poly.Add(new PointF(pts[pts.Count - 1].X, hy + hh)); poly.Add(new PointF(pts[0].X, hy + hh));
       using (var b = new SolidBrush(Color.FromArgb(40, Data))) g.FillPolygon(b, poly.ToArray()); using (var l = new Pen(Data, 2) { LineJoin = LineJoin.Round }) g.DrawLines(l, pts.ToArray());

@@ -737,7 +737,9 @@ Windows предлагает драйвер новее. Он лежит в Це�
 Лицензия|License|Licencia|Licença|Lizenz|Licence
 GPL 3.0, бесплатно|GPL 3.0, free|GPL 3.0, gratis|GPL 3.0, grátis|GPL 3.0, kostenlos|GPL 3.0, gratuit
 Откроет текстовый файл: условия программы и авторов частей, которые в ней работают.|Opens a text file: terms of the app and of the authors of the parts inside it.|Abre un archivo de texto: condiciones del programa y de los autores de sus partes.|Abre um arquivo de texto: condições do programa e dos autores das suas partes.|Öffnet eine Textdatei: Bedingungen des Programms und der Autoren seiner Bestandteile.|Ouvre un fichier texte : conditions du logiciel et des auteurs de ses composants.
-Компактно|Compact|Compacto|Compacto|Kompakt|Compact
+Мини|Mini|Mini|Mini|Mini|Mini
+за 10 мин, до {0}|10 min, up to {0}|10 min, hasta {0}|10 min, até {0}|10 Min., bis {0}|10 min, max. {0}
+трафик за 10 мин, до {0}|traffic, 10 min, up to {0}|tráfico, 10 min, hasta {0}|tráfego, 10 min, até {0}|Verkehr, 10 Min., bis {0}|trafic, 10 min, max. {0}
 Одна небольшая панель: главное число и причина, если что-то не так.|One small panel: the key number, plus the reason if something is wrong.|Un panel pequeño: el dato principal y el motivo si algo va mal.|Um painel pequeno: o número principal e o motivo se algo estiver errado.|Ein kleines Feld: die wichtigste Zahl und der Grund, falls etwas nicht stimmt.|Un petit panneau : le chiffre clé et la raison si quelque chose ne va pas.
 Большие карточки с графиками и всеми подробностями.|Large cards with charts and every detail.|Tarjetas grandes con gráficos y todos los detalles.|Cartões grandes com gráficos e todos os detalhes.|Große Karten mit Verläufen und allen Details.|Grandes cartes avec graphiques et tous les détails.
 Температура, нагрузка и видеопамять|Temperature, load and video memory|Temperatura, carga y memoria de vídeo|Temperatura, carga e memória de vídeo|Temperatur, Last und Videospeicher|Température, charge et mémoire vidéo
@@ -759,3 +761,6 @@ GPL 3.0, бесплатно|GPL 3.0, free|GPL 3.0, gratis|GPL 3.0, grátis|GPL 3
 Обновление Windows|Windows Update|Windows Update|Windows Update|Windows Update|Windows Update
 Звук Windows|Windows audio|Sonido de Windows|Som do Windows|Windows-Audio|Son Windows
 Реестр Windows|Windows Registry|Registro de Windows|Registro do Windows|Windows-Registrierung|Registre Windows
+Активность {0}|Activity {0}|Actividad {0}|Atividade {0}|Aktivität {0}|Activité {0}
+{0} из {1}|{0} of {1}|{0} de {1}|{0} de {1}|{0} von {1}|{0} sur {1}
+Датчики пока не отвечают, подожди немного.|The sensors are not responding yet, please wait a moment.|Los sensores aún no responden, espera un momento.|Os sensores ainda não respondem, aguarde um momento.|Die Sensoren antworten noch nicht, warte kurz.|Les capteurs ne répondent pas encore, patientez un instant.
