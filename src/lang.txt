@@ -655,14 +655,10 @@ Windows предлагает драйвер новее. Он лежит в Це�
 Работают везде, даже в игре|Work everywhere, even in a game|Funcionan en todas partes, incluso en un juego|Funcionam em qualquer lugar, até no jogo|Funktionieren überall, auch im Spiel|Fonctionnent partout, même en jeu
 Показать или спрятать оверлей|Show or hide the overlay|Mostrar u ocultar el overlay|Mostrar ou ocultar o overlay|Overlay ein- oder ausblenden|Afficher ou masquer l'overlay
 Сменить вид оверлея|Change the overlay look|Cambiar el aspecto del overlay|Mudar o visual do overlay|Aussehen des Overlays wechseln|Changer l'aspect de l'overlay
-Переставить в другой угол|Move to another corner|Mover a otra esquina|Mover para outro canto|In eine andere Ecke setzen|Déplacer dans un autre coin
 Открыть NEKIPI|Open NEKIPI|Abrir NEKIPI|Abrir o NEKIPI|NEKIPI öffnen|Ouvrir NEKIPI
-Нажми новое сочетание. Esc отменит|Press the new keys. Esc cancels|Pulsa las teclas nuevas. Esc cancela|Pressione as novas teclas. Esc cancela|Neue Tasten drücken. Esc bricht ab|Appuyez sur les touches. Échap annule
 Оверлей выключен|The overlay is off|El overlay está apagado|O overlay está desligado|Das Overlay ist aus|L'overlay est désactivé
 Пока оверлей на экране|While the overlay is on screen|Mientras el overlay está en pantalla|Enquanto o overlay está na tela|Solange das Overlay zu sehen ist|Tant que l'overlay est affiché
-В любой момент|At any time|En cualquier momento|A qualquer momento|Jederzeit|À tout moment
 Жду…|Waiting…|Esperando…|Aguardando…|Warte…|En attente…
-Щёлкни и нажми новое сочетание.|Click and press the new keys.|Haz clic y pulsa las teclas nuevas.|Clique e pressione as novas teclas.|Klicke und drücke die neuen Tasten.|Cliquez puis appuyez sur les nouvelles touches.
 Не подойдёт. Нужны, например, Ctrl, Shift и буква или F1…F12|Won't work. Use for example Ctrl, Shift and a letter or F1…F12|No sirve. Usa por ejemplo Ctrl, Shift y una letra o F1…F12|Não serve. Use, por exemplo, Ctrl, Shift e uma letra ou F1…F12|Geht nicht. Nimm z. B. Ctrl, Shift und einen Buchstaben oder F1…F12|Impossible. Utilisez par exemple Ctrl, Shift et une lettre ou F1…F12
 Занято другой программой, выбери другие|Used by another program, choose other keys|Las usa otro programa, elige otras|Em uso por outro programa, escolha outras|Von einem anderen Programm belegt, nimm andere|Déjà prises par un autre programme, changez-les
 Уже стоит на «{0}»|Already used for “{0}”|Ya se usa para «{0}»|Já é usado para “{0}”|Schon vergeben an „{0}“|Déjà utilisé pour « {0} »
@@ -671,7 +667,6 @@ Windows предлагает драйвер новее. Он лежит в Це�
 Новое в этой версии|New in this version|Novedades de esta versión|Novidades desta versão|Neu in dieser Version|Nouveautés de cette version
 Оверлей с датчиками поверх игр|Overlay with sensors on top of games|Overlay con sensores sobre los juegos|Overlay com sensores sobre os jogos|Overlay mit Sensoren über Spielen|Overlay avec capteurs par-dessus les jeux
 Кадры в секунду и просадки|Frames per second and lows|Fotogramas por segundo y mínimos|Quadros por segundo e mínimos|Bilder pro Sekunde und Tiefs|Images par seconde et creux
-Клавиши можно поменять|Hotkeys can be changed|Las teclas se pueden cambiar|As teclas podem ser alteradas|Tasten lassen sich ändern|Les raccourcis se changent
 Карточки на обоях и оверлей в играх: что показывать, где и какого цвета.|Wallpaper cards and the in-game overlay: what to show, where and in which color.|Tarjetas del fondo y overlay en juegos: qué mostrar, dónde y de qué color.|Cartões no papel de parede e overlay nos jogos: o que mostrar, onde e em que cor.|Karten auf dem Hintergrund und Overlay im Spiel: was, wo und in welcher Farbe.|Cartes du fond d'écran et overlay en jeu : quoi afficher, où et en quelle couleur.
 Автозапуск, предупреждения, язык, быстрые клавиши и сведения о программе.|Startup, warnings, language, hotkeys and program details.|Inicio automático, avisos, idioma, teclas y datos del programa.|Inicialização, avisos, idioma, teclas e dados do programa.|Autostart, Warnungen, Sprache, Tasten und Infos zum Programm.|Démarrage, alertes, langue, raccourcis et infos sur le programme.
 {0} мс|{0} ms|{0} ms|{0} ms|{0} ms|{0} ms
@@ -686,3 +681,14 @@ Windows предлагает драйвер новее. Он лежит в Це�
 Помогает двум предыдущим частям|Helps the two parts above|Ayuda a las dos partes anteriores|Ajuda as duas partes acima|Hilft den zwei Teilen darüber|Aide les deux parties ci-dessus
 Связь с устройствами USB|Talks to USB devices|Comunicación con dispositivos USB|Comunicação com dispositivos USB|Verbindung zu USB-Geräten|Communication avec les appareils USB
 Системные части Microsoft|Microsoft system parts|Componentes del sistema de Microsoft|Componentes de sistema da Microsoft|Systemteile von Microsoft|Composants système de Microsoft
+Переставить оверлей в другой угол|Move the overlay to another corner|Mover el overlay a otra esquina|Mover o overlay para outro canto|Overlay in eine andere Ecke setzen|Déplacer l'overlay dans un autre coin
+Сменить размер оверлея|Change the overlay size|Cambiar el tamaño del overlay|Mudar o tamanho do overlay|Größe des Overlays wechseln|Changer la taille de l'overlay
+Спрятать или показать карточки|Hide or show the cards|Ocultar o mostrar las tarjetas|Ocultar ou mostrar os cartões|Karten aus- oder einblenden|Masquer ou afficher les cartes
+Посмотреть, кто грузит ПК|See what loads the PC|Ver qué carga el PC|Ver o que pesa no PC|Zeigen, was den PC belastet|Voir ce qui charge le PC
+Открыть проверку скорости|Open the speed test|Abrir la prueba de velocidad|Abrir o teste de velocidade|Geschwindigkeitstest öffnen|Ouvrir le test de débit
+Не назначена|Not set|Sin asignar|Não definido|Nicht belegt|Non défini
+Нажми новое сочетание. Delete уберёт, Esc отменит|Press new keys. Delete clears, Esc cancels|Pulsa las teclas. Delete quita, Esc cancela|Pressione as teclas. Delete limpa, Esc cancela|Neue Tasten drücken. Delete löscht, Esc bricht ab|Appuyez sur les touches. Delete efface, Esc annule
+Щёлкни по команде и нажми новое сочетание. Delete уберёт клавишу.|Click a command and press new keys. Delete clears the hotkey.|Haz clic en un comando y pulsa las teclas nuevas. Delete quita la tecla.|Clique em um comando e pressione as novas teclas. Delete limpa o atalho.|Klicke auf einen Befehl und drücke neue Tasten. Delete löscht die Belegung.|Cliquez sur une commande et appuyez sur les touches. Delete efface le raccourci.
+Сначала назначь клавишу в разделе «Программа», вкладка «Клавиши».|First set a hotkey in App, Hotkeys tab.|Primero asigna una tecla en Programa, pestaña Teclas.|Primeiro defina um atalho em Programa, aba Teclas.|Lege zuerst eine Taste unter Programm, Reiter Tasten, fest.|Définissez d'abord un raccourci dans Logiciel, onglet Raccourcis.
+Вернёт клавиши, которые были сразу после установки.|Brings back the hotkeys you had right after installation.|Devuelve las teclas que había tras la instalación.|Traz de volta os atalhos de logo após a instalação.|Stellt die Tasten wie direkt nach der Installation wieder her.|Remet les raccourcis d'origine.
+Свои клавиши для любых команд|Your own hotkeys for commands|Tus propias teclas para comandos|Seus próprios atalhos para comandos|Eigene Tasten für Befehle|Vos raccourcis pour les commandes

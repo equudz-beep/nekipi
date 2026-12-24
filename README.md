@@ -10,7 +10,7 @@ The name is Russian for “don't boil”. NEKIPI shows your PC status right on t
 
 - **Cards on your wallpaper.** Choose which cards to show, their place, size and color. The color can follow your wallpaper.
 - **In-game overlay.** Frames per second and lows, graphics card, processor, memory and ping on top of your game. It appears by itself when a game is full screen. You choose the readings, look, corner and size.
-- **Hotkeys that work in games.** Hide the overlay, change its look or corner, open the app. You can change each one.
+- **Hotkeys that work in games.** Set your own key for nine commands: the overlay, the cards, the checkup and more. Any of them can be changed or cleared.
 - **PC checkup.** 12 checks: temperature, disk space and health, memory speed, screen refresh rate, drivers, Windows support, sudden shutdowns, hardware errors, protection and more.
 - **Hardware and advice.** What your PC lacks and what to do about it: free fixes first, purchases later. You can say what bothers you: games, programs or noise. The app names no models or prices.
 - **Drivers.** Which ones are missing and where to get them, what is installed now and, at the press of a button, what newer ones Windows offers. The app installs nothing itself.

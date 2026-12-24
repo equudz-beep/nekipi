@@ -3,27 +3,28 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 // Клавиши, которые работают везде, даже в игре. Меняются на странице «Клавиши».
 class Hot : NativeWindow {
   [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint m, uint k); [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
-  public const int Show = 0, View = 1, Corner = 2, Open = 3;
-  public static readonly string[] Id = { "key_overlay", "key_view", "key_corner", "key_open" };
-  public static readonly string[] Names = { "Показать или спрятать оверлей", "Сменить вид оверлея", "Переставить в другой угол", "Открыть NEKIPI" };
-  public static readonly Keys[] Def = { Keys.Control | Keys.Shift | Keys.F9, Keys.Control | Keys.Shift | Keys.F10, Keys.Control | Keys.Shift | Keys.F11, Keys.Control | Keys.Shift | Keys.F12 };
-  readonly Keys[] on = new Keys[4]; public Action<int> Press; public static bool Pause; // Pause: человек сейчас выбирает новую клавишу
+  public const int Show = 0, View = 1, Corner = 2, Size = 3, Open = 4, Cards = 5, Check = 6, Who = 7, Speed = 8, Count = 9;
+  public static readonly string[] Id = { "key_overlay", "key_view", "key_corner", "key_size", "key_open", "key_cards", "key_check", "key_who", "key_speed" };
+  public static readonly string[] Names = { "Показать или спрятать оверлей", "Сменить вид оверлея", "Переставить оверлей в другой угол", "Сменить размер оверлея", "Открыть NEKIPI", "Спрятать или показать карточки", "Проверить компьютер", "Посмотреть, кто грузит ПК", "Открыть проверку скорости" };
+  public static readonly Keys[] Def = { Keys.Control | Keys.Shift | Keys.F9, Keys.Control | Keys.Shift | Keys.F10, Keys.Control | Keys.Shift | Keys.F11, Keys.None, Keys.Control | Keys.Shift | Keys.F12, Keys.None, Keys.None, Keys.None, Keys.None }; // None: клавиша не назначена
+  public static bool Over(int i) { return i == View || i == Corner || i == Size; }
+  readonly Keys[] on = new Keys[Count]; public Action<int> Press; public static bool Pause; // Pause: человек сейчас выбирает новую клавишу
   public Hot() { CreateHandle(new CreateParams { Parent = (IntPtr)(-3) }); me = this; }
   static uint Mod(Keys k) { return 0x4000u | ((k & Keys.Alt) != 0 ? 1u : 0) | ((k & Keys.Control) != 0 ? 2u : 0) | ((k & Keys.Shift) != 0 ? 4u : 0); }
   // занять нужные клавиши и отпустить лишние; смена вида и угла занята, только пока оверлей на экране
-  public void Sync(bool overlay) { for (int i = 0; i < 4; i++) { var want = Pause || i == Show && Cfg.OvMode == 2 || (i == View || i == Corner) && !overlay ? Keys.None : Cfg.Key[i]; if (on[i] == want) continue; if (on[i] != Keys.None) UnregisterHotKey(Handle, i); on[i] = want != Keys.None && RegisterHotKey(Handle, i, Mod(want), (uint)(want & Keys.KeyCode)) ? want : Keys.None; } }
+  public void Sync(bool overlay) { for (int i = 0; i < Count; i++) { var want = Pause || i == Show && Cfg.OvMode == 2 || Over(i) && !overlay ? Keys.None : Cfg.Key[i]; if (on[i] == want) continue; if (on[i] != Keys.None) UnregisterHotKey(Handle, i); on[i] = want != Keys.None && RegisterHotKey(Handle, i, Mod(want), (uint)(want & Keys.KeyCode)) ? want : Keys.None; } }
   public bool Mine(Keys k) { return on.Contains(k); }
   static Hot me; // занято ли сочетание кем-то другим
-  public static bool Busy(Keys k) { return (me == null || !me.Mine(k)) && !Free(k); }
+  public static bool Busy(Keys k) { return k != Keys.None && (me == null || !me.Mine(k)) && !Free(k); }
   public static bool Free(Keys k) { if (!RegisterHotKey(IntPtr.Zero, 77, Mod(k), (uint)(k & Keys.KeyCode))) return false; UnregisterHotKey(IntPtr.Zero, 77); return true; }
-  protected override void WndProc(ref Message m) { if (m.Msg == 0x312 && Press != null) { int i = (int)m.WParam; if (i >= 0 && i < 4 && on[i] != Keys.None) Press(i); return; } base.WndProc(ref m); }
-  public void Close() { for (int i = 0; i < 4; i++) if (on[i] != Keys.None) UnregisterHotKey(Handle, i); DestroyHandle(); }
+  protected override void WndProc(ref Message m) { if (m.Msg == 0x312 && Press != null) { int i = (int)m.WParam; if (i >= 0 && i < Count && on[i] != Keys.None) Press(i); return; } base.WndProc(ref m); }
+  public void Close() { for (int i = 0; i < Count; i++) if (on[i] != Keys.None) UnregisterHotKey(Handle, i); DestroyHandle(); }
   static bool F(Keys c) { return c >= Keys.F1 && c <= Keys.F24; } static bool Abc(Keys c) { return c >= Keys.A && c <= Keys.Z || c >= Keys.D0 && c <= Keys.D9 || c >= Keys.NumPad0 && c <= Keys.NumPad9; }
   static readonly Dictionary<Keys, string> nm = new Dictionary<Keys, string> { { Keys.Home, "Home" }, { Keys.End, "End" }, { Keys.Insert, "Insert" }, { Keys.PageUp, "Page Up" }, { Keys.PageDown, "Page Down" }, { Keys.Pause, "Pause" }, { Keys.Oemtilde, "~" }, { Keys.Up, "↑" }, { Keys.Down, "↓" }, { Keys.Left, "←" }, { Keys.Right, "→" } };
   public static bool IsMod(Keys k) { var c = k & Keys.KeyCode; return c == Keys.ControlKey || c == Keys.ShiftKey || c == Keys.Menu || c == Keys.LWin || c == Keys.RWin || c == Keys.None; }
   // одиночные Ctrl+C и похожие не берём, иначе они перестанут работать в других программах
   public static bool Good(Keys k) { var c = k & Keys.KeyCode; int n = ((k & Keys.Control) != 0 ? 1 : 0) + ((k & Keys.Alt) != 0 ? 1 : 0) + ((k & Keys.Shift) != 0 ? 1 : 0); if (k == (Keys.Alt | Keys.F4) || (k & (Keys.Control | Keys.Alt)) == 0) return false; return F(c) ? n > 0 : (Abc(c) || nm.ContainsKey(c)) && n > 1; }
-  public static string Say(Keys k) { var c = k & Keys.KeyCode; string s; if (!nm.TryGetValue(c, out s)) s = c >= Keys.D0 && c <= Keys.D9 ? ((char)c).ToString() : c >= Keys.NumPad0 && c <= Keys.NumPad9 ? "Num " + (c - Keys.NumPad0) : c.ToString(); return ((k & Keys.Control) != 0 ? "Ctrl + " : "") + ((k & Keys.Alt) != 0 ? "Alt + " : "") + ((k & Keys.Shift) != 0 ? "Shift + " : "") + s; }
+  public static string Say(Keys k) { if (k == Keys.None) return "Не назначена"; var c = k & Keys.KeyCode; string s; if (!nm.TryGetValue(c, out s)) s = c >= Keys.D0 && c <= Keys.D9 ? ((char)c).ToString() : c >= Keys.NumPad0 && c <= Keys.NumPad9 ? "Num " + (c - Keys.NumPad0) : c.ToString(); return ((k & Keys.Control) != 0 ? "Ctrl + " : "") + ((k & Keys.Alt) != 0 ? "Alt + " : "") + ((k & Keys.Shift) != 0 ? "Shift + " : "") + s; }
 }
 
 // Плашка поверх игры: отдельное окно Windows, сквозь которое проходят клики. В игру не вмешивается.
@@ -50,7 +51,7 @@ class Overlay : NativeWindow {
   void Put(Bitmap b) { var d = CreateCompatibleDC(IntPtr.Zero); var h = b.GetHbitmap(Color.FromArgb(0)); var o = SelectObject(d, h); try { var p = new Pnt(at.X, at.Y); var z = new Pnt(at.Width, at.Height); var q = new Pnt(0, 0); var bl = new Bl { A = 255, Fmt = 1 }; UpdateLayeredWindow(Handle, IntPtr.Zero, ref p, ref z, d, ref q, 0, ref bl, 2); } finally { SelectObject(d, o); DeleteObject(h); DeleteDC(d); } }
   public void Press(int i) {
     if (i == Hot.Show) { int any; Screen sc; bool fl; int game = Front(out any, out sc, out fl); until = DateTime.MinValue; if (Live) { forced = false; hidden = game; } else { hidden = 0; forced = Cfg.OvMode == 1 || game == 0; } }
-    else if (i == Hot.View) { Cfg.OvView = 1 - Cfg.OvView; Cfg.Save(); } else if (i == Hot.Corner) { Cfg.OvCorner = new[] { 1, 3, 0, 2 }[Cfg.OvCorner]; Cfg.Save(); } } // по часовой стрелке
+    else if (i == Hot.View) { Cfg.OvView = 1 - Cfg.OvView; Cfg.Save(); } else if (i == Hot.Corner) { Cfg.OvCorner = new[] { 1, 3, 0, 2 }[Cfg.OvCorner]; Cfg.Save(); } else if (i == Hot.Size) { Cfg.OvScale = Cfg.OvScale < 90 ? 100 : Cfg.OvScale < 110 ? 125 : Cfg.OvScale < 140 ? 150 : 75; Cfg.Save(); } } // по часовой стрелке
   public void Demo() { until = DateTime.Now.AddSeconds(10); }
   public void Close() { fps.Dispose(); Live = false; Cur = null; DestroyHandle(); }
 
@@ -72,7 +73,7 @@ class Overlay : NativeWindow {
     if (Cfg.Ov["ov_ram"]) { var p = P("ram"); l.Add(new It { L = "Память", V = Num(p.Load, "%"), Tv = "00%", C = Heat(p.Load, 80, 92) }); }
     if (Cfg.Ov["ov_net"]) { var p = P("net"); l.Add(new It { L = "Пинг", V = p.Temp.HasValue ? p.Temp.Value.ToString("0") + " мс" : "–", Tv = "000 мс", C = Heat(p.Temp, 80, 200) }); } return l; }
   public static Bitmap Make(Snap s, bool ok, int fps, int low, bool wait, float k, bool hint) {
-    var l = Items(s, ok, fps, low, wait); var al = Alarm(s); bool line = Cfg.OvView == 0; string hs = hint ? "Спрятать: " + Hot.Say(Cfg.Key[Hot.Show]) : null; float w, h, tl = 0, tv = 0, ts = 0; const float P = 13, G = 6; var ws = new float[l.Count];
+    var l = Items(s, ok, fps, low, wait); var al = Alarm(s); bool line = Cfg.OvView == 0; string hs = hint && Cfg.Key[Hot.Show] != Keys.None ? "Спрятать: " + Hot.Say(Cfg.Key[Hot.Show]) : null; float w, h, tl = 0, tv = 0, ts = 0; const float P = 13, G = 6; var ws = new float[l.Count];
     using (var t = new Bitmap(1, 1)) using (var g = Graphics.FromImage(t)) {
       if (line) { w = 2 * P; h = 34; for (int i = 0; i < l.Count; i++) { var z = l[i]; float v = Math.Max(W(g, z.V, 18, true), W(g, z.Tv, 18, true)), q = z.Ts == null ? 0 : Math.Max(W(g, z.S, 14, false), W(g, z.Ts, 14, false)); ws[i] = W(g, z.L, 14, false) + G + v + (q > 0 ? G + q : 0); w += ws[i] + (i > 0 ? 25 : 0); } if (l.Count == 0) w = h = 0; }
       else { foreach (var z in l) { bool big = z.L == "FPS"; tl = Math.Max(tl, W(g, z.L, 15, false)); tv = Math.Max(tv, Math.Max(W(g, z.V, big ? 27 : 18, true), W(g, z.Tv, big ? 27 : 18, true))); ts = Math.Max(ts, Math.Max(W(g, z.S, 14, false), W(g, z.Ts, 14, false))); } w = l.Count == 0 ? 0 : 2 * P + tl + 14 + tv + (ts > 0 ? 9 + ts : 0); h = l.Count == 0 ? 0 : 14 + l.Sum(z => z.L == "FPS" ? 34 : 25); }
