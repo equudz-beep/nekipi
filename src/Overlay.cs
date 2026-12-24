@@ -5,7 +5,7 @@ class Hot : NativeWindow {
   [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint m, uint k); [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
   public const int Show = 0, View = 1, Corner = 2, Size = 3, Open = 4, Cards = 5, Check = 6, Who = 7, Speed = 8, Count = 9;
   public static readonly string[] Id = { "key_overlay", "key_view", "key_corner", "key_size", "key_open", "key_cards", "key_check", "key_who", "key_speed" };
-  public static readonly string[] Names = { "Показать или спрятать оверлей", "Сменить вид оверлея", "Переставить оверлей в другой угол", "Сменить размер оверлея", "Открыть NEKIPI", "Спрятать или показать карточки", "Проверить компьютер", "Посмотреть, кто грузит ПК", "Открыть проверку скорости" };
+  public static readonly string[] Names = { "Показать или спрятать оверлей", "Сменить вид оверлея", "Переставить оверлей в другой угол", "Сменить размер оверлея", "Открыть NEKIPI", "Спрятать или показать карточки", "Проверить компьютер", "Посмотреть, что грузит ПК", "Открыть проверку скорости" };
   public static readonly Keys[] Def = { Keys.Control | Keys.Shift | Keys.F9, Keys.Control | Keys.Shift | Keys.F10, Keys.Control | Keys.Shift | Keys.F11, Keys.None, Keys.Control | Keys.Shift | Keys.F12, Keys.None, Keys.None, Keys.None, Keys.None }; // None: клавиша не назначена
   public static bool Over(int i) { return i == View || i == Corner || i == Size; }
   readonly Keys[] on = new Keys[Count]; public Action<int> Press; public static bool Pause; // Pause: человек сейчас выбирает новую клавишу

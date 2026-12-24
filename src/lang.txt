@@ -8,7 +8,7 @@
 Порядок|Care|Cuidado|Cuidados|Pflege|Entretien
 Программа|App|Programa|Programa|Programm|Logiciel
 Датчики|Sensors|Sensores|Sensores|Sensoren|Capteurs
-Кто грузит ПК|What uses the PC|Qué carga el PC|O que pesa no PC|Was den PC belastet|Ce qui charge le PC
+Что грузит ПК|What uses the PC|Qué carga el PC|O que pesa no PC|Was den PC belastet|Ce qui charge le PC
 История|History|Historial|Histórico|Verlauf|Historique
 Игры|Games|Juegos|Jogos|Spiele|Jeux
 Проверка ПК|PC checkup|Revisión del PC|Verificação do PC|PC-Prüfung|Diagnostic du PC
@@ -468,7 +468,7 @@ Wi-Fi, {0} Мбит/с|Wi-Fi, {0} Mbps|Wi-Fi, {0} Mbps|Wi-Fi, {0} Mbps|WLAN, {0}
 Сеть|Network|Red|Rede|Netzwerk|Réseau
 Звук|Sound|Sonido|Som|Audio|Son
 Чипсет|Chipset|Chipset|Chipset|Chipsatz|Chipset
-Кто грузит|What uses it|Quién lo usa|Quem usa|Verbraucher|Qui l'utilise
+Что грузит|What uses it|Quién lo usa|Quem usa|Verbraucher|Qui l'utilise
 Процессор ни разу не тормозил видеокарту.|The processor never held back the graphics card.|El procesador nunca frenó a la gráfica.|O processador nunca segurou a placa de vídeo.|Der Prozessor hat die Grafikkarte nie gebremst.|Le processeur n'a jamais freiné la carte graphique.
 Процессор не бывает подолгу занят полностью.|The processor is never fully busy for long.|El procesador nunca está a tope mucho tiempo.|O processador nunca fica no máximo por muito tempo.|Der Prozessor ist nie lange voll ausgelastet.|Le processeur n'est jamais saturé longtemps.
 Игр в отчётах: {0}.|Games in reports: {0}.|Juegos en los informes: {0}.|Jogos nos relatórios: {0}.|Spiele in Berichten: {0}.|Jeux dans les rapports : {0}.
@@ -657,7 +657,7 @@ Windows предлагает драйвер новее. Он лежит в Це�
 Переставить оверлей в другой угол|Move the overlay to another corner|Mover el overlay a otra esquina|Mover o overlay para outro canto|Overlay in eine andere Ecke setzen|Déplacer l'overlay dans un autre coin
 Сменить размер оверлея|Change the overlay size|Cambiar el tamaño del overlay|Mudar o tamanho do overlay|Größe des Overlays wechseln|Changer la taille de l'overlay
 Спрятать или показать карточки|Hide or show the cards|Ocultar o mostrar las tarjetas|Ocultar ou mostrar os cartões|Karten aus- oder einblenden|Masquer ou afficher les cartes
-Посмотреть, кто грузит ПК|See what loads the PC|Ver qué carga el PC|Ver o que pesa no PC|Zeigen, was den PC belastet|Voir ce qui charge le PC
+Посмотреть, что грузит ПК|See what loads the PC|Ver qué carga el PC|Ver o que pesa no PC|Zeigen, was den PC belastet|Voir ce qui charge le PC
 Открыть проверку скорости|Open the speed test|Abrir la prueba de velocidad|Abrir o teste de velocidade|Geschwindigkeitstest öffnen|Ouvrir le test de débit
 Не назначена|Not set|Sin asignar|Não definido|Nicht belegt|Non défini
 Нажми новое сочетание. Delete уберёт, Esc отменит|Press new keys. Delete clears, Esc cancels|Pulsa las teclas. Delete quita, Esc cancela|Pressione as teclas. Delete limpa, Esc cancela|Neue Tasten drücken. Delete löscht, Esc bricht ab|Appuyez sur les touches. Delete efface, Esc annule
@@ -813,7 +813,7 @@ GPL 3.0, бесплатно|GPL 3.0, free|GPL 3.0, gratis|GPL 3.0, grátis|GPL 3
 Память занята на {0}%, её не хватает.|Memory is {0}% full, there is not enough.|La memoria está al {0}%, no alcanza.|A memória está em {0}%, não é suficiente.|Der Arbeitsspeicher ist zu {0}% voll, er reicht nicht.|La mémoire est occupée à {0}%, elle ne suffit pas.
 Процессор загружен на {0}%.|The processor is {0}% busy.|El procesador está al {0}%.|O processador está em {0}%.|Der Prozessor ist zu {0}% ausgelastet.|Le processeur est chargé à {0}%.
 Сейчас перегрузки не видно.|No overload right now.|Ahora no se ve sobrecarga.|Agora não há sobrecarga.|Gerade ist keine Überlastung zu sehen.|Pas de surcharge en ce moment.
-Открой «Кто грузит ПК» и закрой самое тяжёлое.|Open “What uses the PC” and close the heaviest app.|Abre «Qué carga el PC» y cierra lo más pesado.|Abra “O que pesa no PC” e feche o mais pesado.|Öffne „Was den PC belastet“ und schließe das Schwerste.|Ouvre « Ce qui charge le PC » et ferme le plus lourd.
+Открой «Что грузит ПК» и закрой самое тяжёлое.|Open “What uses the PC” and close the heaviest app.|Abre «Qué carga el PC» y cierra lo más pesado.|Abra “O que pesa no PC” e feche o mais pesado.|Öffne „Was den PC belastet“ und schließe das Schwerste.|Ouvre « Ce qui charge le PC » et ferme le plus lourd.
 Выключи лишнее в автозагрузке.|Turn off extra startup apps.|Desactiva lo que sobra en el inicio.|Desative o que sobra na inicialização.|Schalte Überflüssiges im Autostart aus.|Désactive le superflu au démarrage.
 Если давно не перезагружался, перезагрузи компьютер.|If it has been a while, restart the computer.|Si hace mucho que no reinicias, reinicia el ordenador.|Se faz tempo que não reinicia, reinicie o computador.|Wenn der letzte Neustart lange her ist, starte neu.|Si ça fait longtemps, redémarre l'ordinateur.
 Компьютер сильно греется|Computer gets very hot|El ordenador se calienta mucho|Computador esquenta muito|Computer wird sehr heiß|L'ordinateur chauffe beaucoup
@@ -836,7 +836,7 @@ GPL 3.0, бесплатно|GPL 3.0, free|GPL 3.0, gratis|GPL 3.0, grátis|GPL 3
 NEKIPI оборотами не управляет, но подскажет причину.|NEKIPI does not control fan speed, but it helps find the cause.|NEKIPI no controla los ventiladores, pero ayuda a hallar la causa.|O NEKIPI não controla as ventoinhas, mas ajuda a achar a causa.|NEKIPI steuert die Lüfter nicht, hilft aber bei der Ursache.|NEKIPI ne règle pas les ventilateurs, mais aide à trouver la cause.
 Если температура высокая, продуй пыль.|If the temperature is high, clean out the dust.|Si la temperatura es alta, limpia el polvo.|Se a temperatura está alta, limpe o pó.|Ist die Temperatur hoch, entferne den Staub.|Si la température est haute, enlève la poussière.
 Если низкая, снизь обороты в BIOS или программе платы.|If it is low, reduce fan speed in the BIOS or the motherboard app.|Si es baja, reduce las revoluciones en la BIOS o en el programa de la placa.|Se está baixa, reduza a rotação na BIOS ou no programa da placa-mãe.|Ist sie niedrig, senke die Drehzahl im BIOS oder Mainboard-Programm.|Si elle est basse, réduis la vitesse dans le BIOS ou le logiciel de la carte mère.
-Если шумит без игр, посмотри, кто грузит ПК.|If it is loud without games, see what uses the PC.|Si hace ruido sin juegos, mira qué carga el PC.|Se faz barulho sem jogos, veja o que pesa no PC.|Ist es ohne Spiele laut, sieh nach, was den PC belastet.|Si c'est bruyant hors jeu, regarde ce qui charge le PC.
+Если шумит без игр, посмотри, что грузит ПК.|If it is loud without games, see what uses the PC.|Si hace ruido sin juegos, mira qué carga el PC.|Se faz barulho sem jogos, veja o que pesa no PC.|Ist es ohne Spiele laut, sieh nach, was den PC belastet.|Si c'est bruyant hors jeu, regarde ce qui charge le PC.
 Мало места на диске|Low disk space|Poco espacio en el disco|Pouco espaço no disco|Wenig Speicherplatz|Peu d'espace disque
 Проверка покажет, сколько свободно.|The checkup will show how much is free.|La revisión mostrará cuánto queda libre.|A verificação vai mostrar quanto está livre.|Die Prüfung zeigt, wie viel frei ist.|Le diagnostic montrera l'espace libre.
 Хранилище|Storage|Almacenamiento|Armazenamento|Speicher|Stockage
