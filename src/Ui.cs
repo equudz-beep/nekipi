@@ -54,10 +54,16 @@ class GlassForm : Form {
   float Hi(Screen c) { var a = c.WorkingArea; return Math.Min(a.Width * .98f / baseW, a.Height * .98f / baseH); } float Clamp(float z) { float hi = Hi(Screen.FromControl(this)); return Math.Max(Math.Min(.85f * Dpi, hi), Math.Min(hi, z)); }
   protected virtual void Zoomed() { } protected virtual void ZoomDone() { }
   protected override void OnControlRemoved(ControlEventArgs e) { spots.Remove(e.Control); base.OnControlRemoved(e); }
-  void Fit() { if (!Grow || WindowState != FormWindowState.Normal || ClientSize.Width < 100) return; float z = ClientSize.Width / (float)baseW; if (Math.Abs(z - Z) < .0001f && (back == null || back.Size == ClientSize)) return; float k = z / Z; Z = z; SuspendLayout(); foreach (var p in spots) { var r = p.Value; if (p.Key is TextBox) p.Key.Font = new Font(p.Key.Font.FontFamily, p.Key.Font.Size * k, GraphicsUnit.Pixel); p.Key.Bounds = new Rectangle(P(r.X), P(r.Y), P(r.Width), P(r.Height)); } Zoomed(); ResumeLayout(); if (src != null && IsHandleCreated) { Compose(); Update(); } }
-  protected override void OnResize(EventArgs e) { base.OnResize(e); Fit(); }
+  void Fit() { if (veil != null || !Grow || WindowState != FormWindowState.Normal || ClientSize.Width < 100) return; float z = ClientSize.Width / (float)baseW; if (Math.Abs(z - Z) < .0001f && (back == null || back.Size == ClientSize)) return; float k = z / Z; Z = z; SuspendLayout(); foreach (var p in spots) { var r = p.Value; if (p.Key is TextBox) p.Key.Font = new Font(p.Key.Font.FontFamily, p.Key.Font.Size * k, GraphicsUnit.Pixel); p.Key.Bounds = new Rectangle(P(r.X), P(r.Y), P(r.Width), P(r.Height)); } Zoomed(); ResumeLayout(); if (src != null && IsHandleCreated) { Compose(); Update(); } }
+  protected override void OnResize(EventArgs e) { base.OnResize(e); if (veil != null) { veil.Bounds = ClientRectangle; veil.Refresh(); } else Fit(); }
+  // Пока окно тянут, поверх него лежит его же снимок и растягивается целиком: ничего не мигает. Отпустили: рисуем всё заново, чётко
+  Veil veil; protected bool Covered { get { return veil != null; } }
+  void Cover() { if (veil != null || !Grow || !Visible || back == null || WindowState != FormWindowState.Normal) return; var v = new Veil(this); if (!v.Ok) { v.Dispose(); return; } v.Bounds = ClientRectangle; Controls.Add(v); v.BringToFront(); v.Update(); veil = v; }
+  void Uncover() { var v = veil; if (v == null) return; veil = null; if (IsDisposed || Disposing) return; Fit(); Controls.Remove(v); v.Dispose(); if (seat != Location) Settle(); Update(); }
+  // Пока окно тащат, его двигает сама Windows, а кусок обоев под ним меняем один раз, когда отпустили
+  bool slide; Point seat; void Settle() { if (back == null || WindowState != FormWindowState.Normal || Grow && back.Size != ClientSize) return; var c = Screen.FromControl(this); if (c.Bounds != scr) Reload(c); Compose(); }
   // новый размер вокруг середины окна, не вылезая за экран
-  public void SetZoom(float k) { float z = Clamp(k * Dpi); int w = (int)Math.Round(baseW * z), h = (int)Math.Round(baseH * z); var a = Screen.FromControl(this).WorkingArea; var r = new Rectangle(Left + (Width - w) / 2, Top + (Height - h) / 2, w, h); if (testTop < 0 && Desk.TestFile == null) { r.X = Math.Max(a.X, Math.Min(a.Right - w, r.X)); r.Y = Math.Max(a.Y, Math.Min(a.Bottom - h, r.Y)); } Bounds = r; Zoom = Z / Dpi; ZoomDone(); }
+  public void SetZoom(float k) { float z = Clamp(k * Dpi); int w = (int)Math.Round(baseW * z), h = (int)Math.Round(baseH * z); var a = Screen.FromControl(this).WorkingArea; var r = new Rectangle(Left + (Width - w) / 2, Top + (Height - h) / 2, w, h); if (testTop < 0 && Desk.TestFile == null) { r.X = Math.Max(a.X, Math.Min(a.Right - w, r.X)); r.Y = Math.Max(a.Y, Math.Min(a.Bottom - h, r.Y)); } Cover(); Bounds = r; Uncover(); Zoom = Z / Dpi; ZoomDone(); }
   public void Bigger(int d) { SetZoom((float)Math.Round(Z / Dpi * 20) / 20 + d * .05f); }
   [StructLayout(LayoutKind.Sequential)] public struct Box4 { public int L, T, R, B; }
   // пока человек тянет край: держим пропорции, неподвижной остаётся противоположная сторона
@@ -72,9 +78,9 @@ class GlassForm : Form {
   protected override bool ShowWithoutActivation { get { return Desk.TestFile != null; } }
   public void Reload(Screen c) { scr = c.Bounds; if (src != null) src.Dispose(); if (small != null) small.Dispose(); src = Desk.Shot(scr); small = Desk.Small(src); light = Desk.Light(small); }
   protected override void OnLoad(EventArgs e) { if (Desk.TestFile == null) { Opacity = 0; fade.Tick += (a, b) => { Opacity = Math.Min(1, Opacity + .14); if (Opacity >= 1) fade.Stop(); }; fade.Start(); } base.OnLoad(e); Compose(); }
-  protected override void OnMove(EventArgs e) { base.OnMove(e); if (back == null || WindowState != FormWindowState.Normal || Grow && back.Size != ClientSize) return; var c = Screen.FromControl(this); if (c.Bounds != scr) Reload(c); Compose(); }
+  protected override void OnMove(EventArgs e) { base.OnMove(e); if (!slide && veil == null) Settle(); }
   public static void Test(GlassForm f, string file, bool keep = false) { f.ShowInTaskbar = false; f.StartPosition = FormStartPosition.Manual; f.Location = new Point(900, -4000); f.Show(); f.Top = 400 - 4400; f.testTop = 400; f.Compose(); Application.DoEvents(); using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(0, 0, b.Width, b.Height)); b.Save(file); } } int testTop = -1;
-  public void Compose() {
+  public void Compose() { seat = Location;
     if (back != null && back.Size != ClientSize) { back.Dispose(); back = null; } var b = back ?? new Bitmap(ClientSize.Width, ClientSize.Height, PixelFormat.Format32bppPArgb);
     using (var g = Graphics.FromImage(b)) { var full = new Rectangle(0, 0, b.Width, b.Height); g.Clear(BackColor);
       int x = Math.Max(0, Math.Min(src.Width - b.Width, Left - scr.X)), y = Math.Max(0, Math.Min(src.Height - b.Height, (testTop >= 0 ? testTop : Top) - scr.Y)); float sx = (float)small.Width / src.Width, sy = (float)small.Height / src.Height; Func<RectangleF, RectangleF> at = r => new RectangleF((x + r.X * Z) * sx, (y + r.Y * Z) * sy, r.Width * Z * sx, r.Height * Z * sy);
@@ -94,14 +100,31 @@ class GlassForm : Form {
   bool Pull(ref Message m) { if (!Grow) return false;
     if (m.Msg == 0x20 && m.WParam == Handle) { var k = Arrows((int)((long)m.LParam & 0xFFFF)); if (k == null || WindowState != FormWindowState.Normal) return false; Cursor.Current = k; return true; } // две стрелочки у края, как у обычных окон
     if (m.Msg == 0xA3) { if ((int)m.WParam == 2) SetZoom(Math.Abs(Z / Dpi - Usual) > .01f ? Usual : 99); return true; } // двойной щелчок по шапке: на весь экран и обратно
-    if (m.Msg == 0xA1 && (int)m.WParam >= 10 && (int)m.WParam <= 17 && WindowState == FormWindowState.Normal) { if (Desk.TestFile == null) Activate(); pull = (int)m.WParam - 9; pullAt = Spot(m.LParam); pullFrom = Bounds; Capture = true; Cursor.Current = Arrows(pull + 9); return true; }
-    if (pull == 0) return false; if (m.Msg == 0x202 || m.Msg == 0x215) { pull = 0; Capture = false; if (Bounds.Size != pullFrom.Size) { Zoom = Z / Dpi; ZoomDone(); } return true; } if (m.Msg != 0x200) return false;
+    if (m.Msg == 0xA1 && (int)m.WParam >= 10 && (int)m.WParam <= 17 && WindowState == FormWindowState.Normal) { if (Desk.TestFile == null) Activate(); pull = (int)m.WParam - 9; pullAt = Spot(m.LParam); pullFrom = Bounds; Capture = true; Cover(); Cursor.Current = Arrows(pull + 9); return true; }
+    if (pull == 0) return false; if (m.Msg == 0x202 || m.Msg == 0x215) { pull = 0; Capture = false; Uncover(); if (Bounds.Size != pullFrom.Size) { Zoom = Z / Dpi; ZoomDone(); } return true; } if (m.Msg != 0x200) return false;
     var p = PointToScreen(Spot(m.LParam)); int dx = p.X - pullAt.X, dy = p.Y - pullAt.Y; var r = new Box4 { L = pullFrom.Left, T = pullFrom.Top, R = pullFrom.Right, B = pullFrom.Bottom }; if (pull == 1 || pull == 4 || pull == 7) r.L += dx; else if (pull != 3 && pull != 6) r.R += dx; if (pull == 3 || pull == 4 || pull == 5) r.T += dy; else if (pull > 5) r.B += dy;
-    r = Keep(r, pull); var n = Rectangle.FromLTRB(r.L, r.T, r.R, r.B); if (n != Bounds) Bounds = n; return true; }
+    r = Keep(r, pull); var n = Rectangle.FromLTRB(r.L, r.T, r.R, r.B); if (n != Bounds) { Cover(); Bounds = n; } return true; }
   static Point Spot(IntPtr l) { return new Point((short)((long)l & 0xFFFF), (short)(((long)l >> 16) & 0xFFFF)); }
-  protected override void WndProc(ref Message m) { if (Pull(ref m)) { m.Result = (IntPtr)(m.Msg == 0x20 ? 1 : 0); return; } base.WndProc(ref m); if (m.Msg == 0x84 && (int)m.Result == 1) { var p = PointToClient(new Point((short)((long)m.LParam & 0xFFFF), (short)(((long)m.LParam >> 16) & 0xFFFF))); int e = Grow ? Edge(p) : 0; if (e > 0) m.Result = (IntPtr)e; else if (p.Y < P(62)) m.Result = (IntPtr)2; }
+  protected override void WndProc(ref Message m) { if (Pull(ref m)) { m.Result = (IntPtr)(m.Msg == 0x20 ? 1 : 0); return; }
+    if (m.Msg == 0x231) slide = true; else if (m.Msg == 0x232) { slide = false; if (seat != Location) Settle(); } else if (m.Msg == 0x46 && veil != null) { int at = IntPtr.Size * 2 + 16; Marshal.WriteInt32(m.LParam, at, Marshal.ReadInt32(m.LParam, at) | 0x100); } // старую картинку не переносить: меньше дрожи
+    base.WndProc(ref m); if (m.Msg == 0x84 && (int)m.Result == 1) { var p = PointToClient(new Point((short)((long)m.LParam & 0xFFFF), (short)(((long)m.LParam >> 16) & 0xFFFF))); int e = Grow ? Edge(p) : 0; if (e > 0) m.Result = (IntPtr)e; else if (p.Y < P(62)) m.Result = (IntPtr)2; }
   }
   protected override void Dispose(bool d) { base.Dispose(d); if (d) { if (back != null) back.Dispose(); if (src != null) src.Dispose(); if (small != null) small.Dispose(); fade.Dispose(); back = src = small = null; } }
+}
+
+// Снимок окна, который растягивается, пока человек тянет край. Точки считаем сами на всех ядрах: гладко и в несколько раз быстрее, чем умеет Windows
+class Veil : Control {
+  [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, int f); [DllImport("gdi32.dll")] static extern int SetDIBitsToDevice(IntPtr d, int x, int y, int w, int h, int sx, int sy, uint first, uint n, IntPtr bits, ref Head i, uint use);
+  [StructLayout(LayoutKind.Sequential)] struct Head { public int Size, W, H; public short Planes, Bits; public int Comp, Len, Dx, Dy, Used, Need; }
+  readonly int w, h; readonly int[] src; int[] dst = new int[0], at = new int[0], part = new int[0]; public readonly bool Ok;
+  public Veil(Form f) { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque, true); SetStyle(ControlStyles.Selectable, false); TabStop = false; w = f.ClientSize.Width; h = f.ClientSize.Height;
+    using (var b = new Bitmap(w, h, PixelFormat.Format32bppRgb)) { using (var g = Graphics.FromImage(b)) { var d = g.GetHdc(); try { Ok = PrintWindow(f.Handle, d, 3); } finally { g.ReleaseHdc(d); } } src = new int[w * h]; var l = b.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb); Marshal.Copy(l.Scan0, src, 0, src.Length); b.UnlockBits(l); } }
+  static int Mix(int a, int b, int k) { uint x = (uint)a, y = (uint)b; uint rb = ((x & 0xFF00FF) * (uint)(256 - k) + (y & 0xFF00FF) * (uint)k) >> 8 & 0xFF00FF, g = ((x & 0xFF00) * (uint)(256 - k) + (y & 0xFF00) * (uint)k) >> 8 & 0xFF00; return (int)(rb | g); }
+  // откуда брать точку i, если n точек растянуты в m: номер и доля следующей из 256
+  static void From(int i, int n, int m, out int p, out int k) { long v = Math.Max(0, ((2L * i + 1) * n * 128) / m - 128); p = (int)(v >> 8); k = (int)(v & 255); if (p >= n - 1) { p = n - 2; k = 256; } }
+  void Fill(int W, int H) { if (dst.Length < W * H) dst = new int[W * H * 5 / 4]; if (at.Length < W) { at = new int[W * 5 / 4]; part = new int[at.Length]; } for (int i = 0; i < W; i++) From(i, w, W, out at[i], out part[i]);
+    int n = Math.Max(1, Math.Min(8, Environment.ProcessorCount - 1)) * 2; System.Threading.Tasks.Parallel.For(0, n, q => { int[] s = src, t = dst, xs = at, ks = part; for (int y = H * q / n, end = H * (q + 1) / n; y < end; y++) { int sy, ky; From(y, h, H, out sy, out ky); int up = sy * w, o = y * W; for (int x = 0; x < W; x++) { int c = up + xs[x], k = ks[x]; t[o + x] = Mix(Mix(s[c], s[c + 1], k), Mix(s[c + w], s[c + w + 1], k), ky); } } }); }
+  protected override void OnPaint(PaintEventArgs e) { int W = Width, H = Height; if (W < 2 || H < 2) return; Fill(W, H); var i = new Head { Size = 40, W = W, H = -H, Planes = 1, Bits = 32 }; var pin = GCHandle.Alloc(dst, GCHandleType.Pinned); var d = e.Graphics.GetHdc(); try { SetDIBitsToDevice(d, 0, 0, W, H, 0, 0, 0, (uint)H, pin.AddrOfPinnedObject(), ref i, 0); } finally { e.Graphics.ReleaseHdc(d); pin.Free(); } }
 }
 
 // Основа для своих элементов: рисуют под собой кусок фона окна, поэтому выглядят прозрачными.
