@@ -1,12 +1,14 @@
 NEKIPI распространяется по лицензии GPL 3.0. Текст: https://www.gnu.org/licenses/gpl-3.0.html
 
-Вместе с программой идут чужие библиотеки и программа PresentMon без изменений.
+Вместе с программой идут чужие библиотеки, программа PresentMon и драйвер PawnIO без изменений.
 
 LibreHardwareMonitorLib 0.9.6: MPL 2.0, исходный код https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
 DiskInfoToolkit (Florian K.): MPL 2.0, исходный код https://github.com/Blacktempel/DiskInfoToolkit
 RAMSPDToolkit-NDD (Florian K.): MPL 2.0, исходный код https://github.com/Blacktempel/RAMSPDToolkit
 BlackSharp.Core (Florian K.): MPL 2.0, исходный код https://github.com/Blacktempel/BlackSharp
 Текст MPL 2.0: https://www.mozilla.org/MPL/2.0/
+
+PawnIO 2.2.0, Copyright (C) 2026 namazso: GPL 2.0 или новее с дополнительным разрешением автора. Официальный установщик вложен без изменений. Исходный код и текст лицензии: https://github.com/namazso/PawnIO, выпуски: https://github.com/namazso/PawnIO.Setup
 
 HidSharp, Copyright 2010-2025 James F. Bellinger: Apache License 2.0, текст ниже.
 

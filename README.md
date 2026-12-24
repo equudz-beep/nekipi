@@ -37,7 +37,7 @@ Some data in the cards, overlay, checkup, advice and history screenshots is samp
 
 1. Download the latest [`Nekipi-Setup.exe`](https://github.com/equudz-beep/nekipi/releases/latest/download/Nekipi-Setup.exe).
 2. Run it and press Install.
-3. To see the processor temperature, install the free [PawnIO](https://pawnio.eu/) driver. The installer tells you if it is missing.
+3. The processor temperature is read by the [PawnIO](https://pawnio.eu/) driver. It is included in the installer and is installed with the app unless you turn off "Processor temperature sensor".
 
 Requires 64-bit Windows 10 or 11. The app is not signed yet, so Windows may show a SmartScreen warning.
 

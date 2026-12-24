@@ -8,6 +8,6 @@ if(!(Test-Path "$r\app.ico")){ & $csc @c "/out:$t\icon.exe" "$r\setup\icon.cs"; 
 & $csc @c /target:winexe "/win32icon:$r\app.ico" "/win32manifest:$r\app.manifest" "/r:$r\lib\LibreHardwareMonitorLib.dll" /r:System.Management.dll "/resource:$r\lang.txt,lang.txt" "/out:$t\p\$n.exe" (Get-ChildItem "$r\*.cs" | % FullName); if($LASTEXITCODE){throw 'app'}
 Copy-Item "$r\lib\*.dll","$r\lib\*.exe" "$t\p"; Copy-Item "$r\lib\app.config" "$t\p\$n.exe.config"; Get-ChildItem $r -Filter *.txt | ? Name -ne lang.txt | Copy-Item -Destination "$t\p"
 Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::CreateFromDirectory("$t\p","$t\payload.zip",'Optimal',$false,[Text.Encoding]::UTF8)
-& $csc @c /target:winexe "/win32icon:$r\app.ico" "/win32manifest:$r\setup\setup.manifest" /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/resource:$t\payload.zip,payload.zip" "/out:$(Split-Path $r)\$n-Setup.exe" "$r\setup\Setup.cs" "/resource:$r\lang.txt,lang.txt" "$r\Ui.cs" "$r\Desk.cs" "$r\Lang.cs"; if($LASTEXITCODE){throw 'setup'}
+& $csc @c /target:winexe "/win32icon:$r\app.ico" "/win32manifest:$r\setup\setup.manifest" /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/resource:$t\payload.zip,payload.zip" "/resource:$r\setup\PawnIO_setup.exe,driver.exe" "/out:$(Split-Path $r)\$n-Setup.exe" "$r\setup\Setup.cs" "/resource:$r\lang.txt,lang.txt" "$r\Ui.cs" "$r\Desk.cs" "$r\Lang.cs"; if($LASTEXITCODE){throw 'setup'}
 if($Keep){ $null=mkdir $Keep -Force; Copy-Item "$t\p\*" $Keep -Force }
 Remove-Item $t -Recurse
