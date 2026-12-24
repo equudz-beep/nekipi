@@ -6,7 +6,6 @@
 Состояние|Status|Estado|Estado|Status|État
 Проверка|Checkup|Revisión|Checagem|Prüfung|Diagnostic
 Порядок|Care|Cuidado|Cuidados|Pflege|Entretien
-Обои|Desktop|Escritorio|Desktop|Desktop|Bureau
 Программа|App|Programa|Programa|Programm|Logiciel
 Датчики|Sensors|Sensores|Sensores|Sensoren|Capteurs
 Кто грузит ПК|What uses the PC|Qué carga el PC|O que pesa no PC|Was den PC belastet|Ce qui charge le PC
@@ -387,8 +386,6 @@ Windows не дала сменить режим.|Windows did not allow changing 
 Обновить|Refresh|Actualizar|Atualizar|Aktualisieren|Actualiser
 Температура, нагрузка и скорость прямо сейчас, графики и отчёты после игр.|Temperature, load and speed right now, charts and reports after games.|Temperatura, carga y velocidad ahora mismo, gráficos e informes tras jugar.|Temperatura, carga e velocidade agora, gráficos e relatórios após os jogos.|Temperatur, Last und Tempo jetzt, Verläufe und Berichte nach dem Spielen.|Température, charge et débit en direct, graphiques et rapports après les jeux.
 Убрать лишние файлы, отключить лишний автозапуск, выбрать режим питания.|Remove junk files, turn off extra startup apps, choose a power mode.|Quitar archivos sobrantes, desactivar inicios innecesarios, elegir el modo de energía.|Remover arquivos inúteis, desativar inícios extras, escolher o modo de energia.|Unnötige Dateien entfernen, Autostart ausmisten, Energiemodus wählen.|Supprimer les fichiers inutiles, alléger le démarrage, choisir le mode d'alimentation.
-Какие карточки видны на обоях, где они стоят и какого они цвета.|Which cards are on the wallpaper, where they are and what color.|Qué tarjetas se ven en el fondo, dónde están y de qué color.|Quais cartões aparecem no papel de parede, onde ficam e de que cor.|Welche Karten auf dem Hintergrund stehen, wo und in welcher Farbe.|Quelles cartes sont sur le fond d'écran, où et de quelle couleur.
-Автозапуск, предупреждения, язык и сведения о программе.|Startup, warnings, language and app details.|Inicio automático, avisos, idioma y datos del programa.|Início automático, avisos, idioma e dados do programa.|Autostart, Warnungen, Sprache und Infos zum Programm.|Démarrage, alertes, langue et informations sur le logiciel.
 Процессор считает всё, что делает компьютер. До 78° хорошо, от 88° перегрев.|The processor does all the computing. Up to 78° is good, from 88° it overheats.|El procesador hace todos los cálculos. Hasta 78° bien, desde 88° se sobrecalienta.|O processador faz todos os cálculos. Até 78° está bom, a partir de 88° superaquece.|Der Prozessor rechnet alles. Bis 78° ist gut, ab 88° überhitzt er.|Le processeur fait tous les calculs. Jusqu'à 78° c'est bien, dès 88° il surchauffe.
 Видеокарта рисует картинку. До 75° хорошо, от 85° перегрев.|The graphics card draws the picture. Up to 75° is good, from 85° it overheats.|La gráfica dibuja la imagen. Hasta 75° bien, desde 85° se sobrecalienta.|A placa de vídeo desenha a imagem. Até 75° está bom, a partir de 85° superaquece.|Die Grafikkarte zeichnet das Bild. Bis 75° ist gut, ab 85° überhitzt sie.|La carte graphique dessine l'image. Jusqu'à 75° c'est bien, dès 85° elle surchauffe.
 Здесь лежат открытые программы. Если занято больше 92%, всё начинает тормозить.|Open apps live here. Above 92% everything starts to slow down.|Aquí están los programas abiertos. Por encima del 92% todo se ralentiza.|Aqui ficam os programas abertos. Acima de 92% tudo começa a travar.|Hier liegen offene Programme. Über 92% wird alles langsam.|Les programmes ouverts sont ici. Au-delà de 92%, tout ralentit.
@@ -630,3 +627,52 @@ Windows предлагает драйвер новее. Он лежит в Це�
 2. Раскрой список драйверов, отметь этот и нажми «Скачать и установить».|2. Expand the driver list, tick this one and press "Download & install".|2. Despliega la lista de controladores, marca este y pulsa «Descargar e instalar».|2. Abra a lista de drivers, marque este e clique em "Baixar e instalar".|2. Klappe die Treiberliste auf, wähle diesen und drücke „Herunterladen und installieren“.|2. Déroulez la liste des pilotes, cochez celui-ci et cliquez sur « Télécharger et installer ».
 Если устройство работает нормально, это не срочно.|If the device works fine, this is not urgent.|Si el dispositivo funciona bien, no es urgente.|Se o dispositivo funciona bem, não é urgente.|Wenn das Gerät gut läuft, ist es nicht dringend.|Si le périphérique fonctionne bien, ce n'est pas urgent.
 Проверить|Test|Probar|Testar|Testen|Tester
+Оверлей|Overlay|Overlay|Overlay|Overlay|Overlay
+Датчики поверх игры|Sensors on top of your game|Sensores sobre el juego|Sensores sobre o jogo|Sensoren über dem Spiel|Capteurs par-dessus le jeu
+Сам в играх|Auto in games|Solo en juegos|Sozinho em jogos|Auto in Spielen|Auto en jeu
+Только по клавише|Only by hotkey|Solo con tecla|Só por atalho|Nur per Taste|Par raccourci
+Выключен|Off|Apagado|Desligado|Aus|Désactivé
+Появится, когда игра открыта на весь экран, и спрячется вместе с ней.|Appears when a game is full screen and hides together with it.|Aparece cuando un juego ocupa toda la pantalla y se oculta con él.|Aparece quando um jogo está em tela cheia e some junto com ele.|Erscheint, wenn ein Spiel im Vollbild läuft, und verschwindet mit ihm.|Apparaît quand un jeu est en plein écran et disparaît avec lui.
+Появится, когда нажмёшь {0}.|Appears when you press {0}.|Aparece cuando pulsas {0}.|Aparece quando você pressiona {0}.|Erscheint, wenn du {0} drückst.|Apparaît quand vous appuyez sur {0}.
+Оверлея не будет совсем.|There will be no overlay at all.|No habrá overlay.|Não haverá overlay.|Es gibt gar kein Overlay.|Il n'y aura pas d'overlay.
+Кадры здесь для примера, остальное настоящее.|The frame rate here is an example, the rest is real.|Los FPS son un ejemplo, lo demás es real.|Os FPS são um exemplo, o resto é real.|Die Bildrate ist ein Beispiel, der Rest ist echt.|Les FPS sont un exemple, le reste est réel.
+Кадры в секунду. Просадки: до скольких кадров игра падала за последние 10 секунд.|Frames per second. Lows: how far the frame rate dropped in the last 10 seconds.|Fotogramas por segundo. Mínimos: hasta dónde bajaron en los últimos 10 segundos.|Quadros por segundo. Mínimos: até onde caíram nos últimos 10 segundos.|Bilder pro Sekunde. Tiefs: wie weit die Bildrate in den letzten 10 Sekunden fiel.|Images par seconde. Creux : jusqu'où elles sont tombées ces 10 dernières secondes.
+Температура и нагрузка видеокарты.|Graphics card temperature and load.|Temperatura y carga de la tarjeta gráfica.|Temperatura e carga da placa de vídeo.|Temperatur und Last der Grafikkarte.|Température et charge de la carte graphique.
+Температура и нагрузка процессора.|Processor temperature and load.|Temperatura y carga del procesador.|Temperatura e carga do processador.|Temperatur und Last des Prozessors.|Température et charge du processeur.
+Сколько оперативной памяти занято.|How much memory is in use.|Cuánta memoria está ocupada.|Quanta memória está em uso.|Wie viel Arbeitsspeicher belegt ist.|Quantité de mémoire utilisée.
+Время ответа сети. До 80 мс хорошо.|Network response time. Up to 80 ms is good.|Tiempo de respuesta de la red. Hasta 80 ms está bien.|Tempo de resposta da rede. Até 80 ms é bom.|Antwortzeit des Netzes. Bis 80 ms ist gut.|Temps de réponse du réseau. Jusqu'à 80 ms, c'est bien.
+Строка|Line|Línea|Linha|Zeile|Ligne
+Столбик|Column|Columna|Coluna|Spalte|Colonne
+Слева сверху|Top left|Arriba izq.|Topo esq.|Oben links|Haut gauche
+Справа сверху|Top right|Arriba der.|Topo dir.|Oben rechts|Haut droite
+Слева снизу|Bottom left|Abajo izq.|Base esq.|Unten links|Bas gauche
+Справа снизу|Bottom right|Abajo der.|Base dir.|Unten rechts|Bas droite
+Показать на 10 секунд|Show for 10 seconds|Mostrar 10 segundos|Mostrar por 10 segundos|10 Sekunden zeigen|Afficher 10 secondes
+Покажет оверлей прямо сейчас, на настоящем месте экрана.|Shows the overlay right now, in its real place on the screen.|Muestra el overlay ahora mismo, en su lugar real de la pantalla.|Mostra o overlay agora mesmo, no lugar real da tela.|Zeigt das Overlay sofort, an seinem echten Platz auf dem Bildschirm.|Affiche l'overlay tout de suite, à sa vraie place à l'écran.
+Оверлей не вмешивается в игру. Если его не видно, выбери в настройках игры режим «Без рамки».|The overlay does not touch the game. If you can't see it, choose “Borderless” in the game settings.|El overlay no toca el juego. Si no lo ves, elige «Sin bordes» en los ajustes del juego.|O overlay não mexe no jogo. Se não aparecer, escolha “Sem bordas” nas opções do jogo.|Das Overlay greift nicht ins Spiel ein. Siehst du es nicht, wähle im Spiel „Randlos“.|L'overlay ne touche pas au jeu. S'il n'apparaît pas, choisissez « Sans bordure » dans le jeu.
+просадки {0}|lows {0}|mín. {0}|mín. {0}|Tiefs {0}|creux {0}
+Спрятать: {0}|Hide: {0}|Ocultar: {0}|Ocultar: {0}|Ausblenden: {0}|Masquer : {0}
+Клавиши|Hotkeys|Teclas|Teclas|Tasten|Raccourcis
+Работают везде, даже в игре|Work everywhere, even in a game|Funcionan en todas partes, incluso en un juego|Funcionam em qualquer lugar, até no jogo|Funktionieren überall, auch im Spiel|Fonctionnent partout, même en jeu
+Показать или спрятать оверлей|Show or hide the overlay|Mostrar u ocultar el overlay|Mostrar ou ocultar o overlay|Overlay ein- oder ausblenden|Afficher ou masquer l'overlay
+Сменить вид оверлея|Change the overlay look|Cambiar el aspecto del overlay|Mudar o visual do overlay|Aussehen des Overlays wechseln|Changer l'aspect de l'overlay
+Переставить в другой угол|Move to another corner|Mover a otra esquina|Mover para outro canto|In eine andere Ecke setzen|Déplacer dans un autre coin
+Открыть NEKIPI|Open NEKIPI|Abrir NEKIPI|Abrir o NEKIPI|NEKIPI öffnen|Ouvrir NEKIPI
+Нажми новое сочетание. Esc отменит|Press the new keys. Esc cancels|Pulsa las teclas nuevas. Esc cancela|Pressione as novas teclas. Esc cancela|Neue Tasten drücken. Esc bricht ab|Appuyez sur les touches. Échap annule
+Оверлей выключен|The overlay is off|El overlay está apagado|O overlay está desligado|Das Overlay ist aus|L'overlay est désactivé
+Пока оверлей на экране|While the overlay is on screen|Mientras el overlay está en pantalla|Enquanto o overlay está na tela|Solange das Overlay zu sehen ist|Tant que l'overlay est affiché
+В любой момент|At any time|En cualquier momento|A qualquer momento|Jederzeit|À tout moment
+Жду…|Waiting…|Esperando…|Aguardando…|Warte…|En attente…
+Щёлкни и нажми новое сочетание.|Click and press the new keys.|Haz clic y pulsa las teclas nuevas.|Clique e pressione as novas teclas.|Klicke und drücke die neuen Tasten.|Cliquez puis appuyez sur les nouvelles touches.
+Не подойдёт. Нужны, например, Ctrl, Shift и буква или F1…F12|Won't work. Use for example Ctrl, Shift and a letter or F1…F12|No sirve. Usa por ejemplo Ctrl, Shift y una letra o F1…F12|Não serve. Use, por exemplo, Ctrl, Shift e uma letra ou F1…F12|Geht nicht. Nimm z. B. Ctrl, Shift und einen Buchstaben oder F1…F12|Impossible. Utilisez par exemple Ctrl, Shift et une lettre ou F1…F12
+Занято другой программой, выбери другие|Used by another program, choose other keys|Las usa otro programa, elige otras|Em uso por outro programa, escolha outras|Von einem anderen Programm belegt, nimm andere|Déjà prises par un autre programme, changez-les
+Уже стоит на «{0}»|Already used for “{0}”|Ya se usa para «{0}»|Já é usado para “{0}”|Schon vergeben an „{0}“|Déjà utilisé pour « {0} »
+Вернуть обычные|Restore defaults|Restaurar|Restaurar padrão|Standard wiederherstellen|Rétablir
+Только в этом окне|Only in this window|Solo en esta ventana|Só nesta janela|Nur in diesem Fenster|Dans cette fenêtre seulement
+Новое в этой версии|New in this version|Novedades de esta versión|Novidades desta versão|Neu in dieser Version|Nouveautés de cette version
+Оверлей с датчиками поверх игр|Overlay with sensors on top of games|Overlay con sensores sobre los juegos|Overlay com sensores sobre os jogos|Overlay mit Sensoren über Spielen|Overlay avec capteurs par-dessus les jeux
+Кадры в секунду и просадки|Frames per second and lows|Fotogramas por segundo y mínimos|Quadros por segundo e mínimos|Bilder pro Sekunde und Tiefs|Images par seconde et creux
+Клавиши можно поменять|Hotkeys can be changed|Las teclas se pueden cambiar|As teclas podem ser alteradas|Tasten lassen sich ändern|Les raccourcis se changent
+Карточки на обоях и оверлей в играх: что показывать, где и какого цвета.|Wallpaper cards and the in-game overlay: what to show, where and in which color.|Tarjetas del fondo y overlay en juegos: qué mostrar, dónde y de qué color.|Cartões no papel de parede e overlay nos jogos: o que mostrar, onde e em que cor.|Karten auf dem Hintergrund und Overlay im Spiel: was, wo und in welcher Farbe.|Cartes du fond d'écran et overlay en jeu : quoi afficher, où et en quelle couleur.
+Автозапуск, предупреждения, язык, быстрые клавиши и сведения о программе.|Startup, warnings, language, hotkeys and program details.|Inicio automático, avisos, idioma, teclas y datos del programa.|Inicialização, avisos, idioma, teclas e dados do programa.|Autostart, Warnungen, Sprache, Tasten und Infos zum Programm.|Démarrage, alertes, langue, raccourcis et infos sur le programme.
+{0} мс|{0} ms|{0} ms|{0} ms|{0} ms|{0} ms

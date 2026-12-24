@@ -9,6 +9,8 @@ The name is Russian for “don't boil”. NEKIPI shows your PC status right on t
 ## Features
 
 - **Cards on your wallpaper.** Choose which cards to show, their place, size and color. The color can follow your wallpaper.
+- **In-game overlay.** Frames per second and lows, graphics card, processor, memory and ping on top of your game. It appears by itself when a game is full screen. You choose the readings, look, corner and size.
+- **Hotkeys that work in games.** Hide the overlay, change its look or corner, open the app. You can change each one.
 - **PC checkup.** 12 checks: temperature, disk space and health, memory speed, screen refresh rate, drivers, Windows support, sudden shutdowns, hardware errors, protection and more.
 - **Hardware and advice.** What your PC lacks and what to do about it: free fixes first, purchases later. You can say what bothers you: games, programs or noise. The app names no models or prices.
 - **Drivers.** Which ones are missing and where to get them, what is installed now and, at the press of a button, what newer ones Windows offers. The app installs nothing itself.
@@ -21,11 +23,12 @@ The name is Russian for “don't boil”. NEKIPI shows your PC status right on t
 - **Internet speed test.** One button: download, upload and what it is enough for.
 - **Six languages.** English, Spanish, Portuguese, German, French and Russian. The language comes from Windows, and you can change it on the App page.
 
+![Overlay](screens/en/overlay.png)
 ![Checkup](screens/en/check.png)
 ![Hardware and advice](screens/en/advice.png)
 ![History](screens/en/history.png)
 
-Some data in the checkup, advice and history screenshots is sample data.
+Some data in the overlay, checkup, advice and history screenshots is sample data.
 
 ## Install
 
@@ -42,7 +45,8 @@ So far it has been tested on one PC with an AMD processor and graphics card. If 
 - It deletes and changes nothing by itself, only when you press a button.
 - Cleanup takes only temporary files older than three days and error reports. The Recycle Bin is off by default.
 - Startup items are turned off the same way Task Manager does it, and can be turned back on.
-- Administrator rights are needed for the processor sensor.
+- The overlay is a separate window on top of the game. Nothing is injected into the game, and the app does not read its memory or files. Frames are counted from events that Windows itself reports. The overlay is not visible in exclusive full screen: choose Borderless in the game.
+- Administrator rights are needed for the processor sensor and the frame counter.
 - The app only goes online to ping 8.8.8.8 or 77.88.8.8. The speed test runs only when you press its button: it uses Selectel, OVH and Cloudflare servers and up to 450 MB of traffic. Newer drivers are searched for by Windows Update itself, also only when you press a button. The app itself never sends your PC data anywhere.
 
 ## Build

@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 using System.Drawing.Imaging; using System.Drawing.Text; using System.IO; using System.Reflection; using System.Linq; using System.Runtime.InteropServices;
 using System.Text; using System.Threading; using System.Windows.Forms; using LibreHardwareMonitor.Hardware;
 
-[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("1.6.0.0")]
+[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("1.7.0.0")]
 
 static class N {
   public delegate bool EnumProc(IntPtr h, IntPtr l);
@@ -104,14 +104,14 @@ class Sensors {
     ram.Level = Worst(rl, rt); ram.Advice = rt == Lv.Bad && rl != Lv.Bad ? "Память перегрета. Проверь обдув корпуса." : rl == Lv.Bad ? "Память почти закончилась. Закрой лишнее." + eats : rl == Lv.Mid ? "Памяти остаётся немного." + eats : rt == Lv.Mid ? "Память тёплая, под нагрузкой это допустимо." : "";
     ssd.Level = Worst(dt, df, dw); ssd.Advice = dt == Lv.Bad ? "Диск перегрет. Останови копирование и дай ему остыть." : df == Lv.Bad ? "На диске почти нет места. Удали ненужное." : dw == Lv.Bad ? "Диск сильно изношен. Сделай копию важных файлов." : dt == Lv.Mid ? "Диск тёплый, под нагрузкой это допустимо." : df == Lv.Mid ? "На диске мало места, пора почистить." : dw == Lv.Mid ? "Диск заметно изношен, держи копию важного." : "";
     if (!cpu.Temp.HasValue) { cpu.Level = Lv.None; if (!cl) cpu.Advice = Worst(gpu.Level, ram.Level, ssd.Level) == Lv.Good ? "Температура процессора пока недоступна, остальное в норме." : "Температура процессора пока недоступна."; }
-    if (Cfg.Show["net"] || SettingsForm.Live) {
+    if (Cfg.Show["net"] || SettingsForm.Live || Overlay.Live) {
       try { nm.Sample(); } catch (Exception e) { Program.Log(e); }
       net.Model = nm.Name; net.Temp = nm.Dead ? null : nm.Ms; net.Load = nm.Down; net.Up = nm.Up; Add(net, nm.Down); int lost = nm.Lost; var pl = Judge("ping", net.Temp, 80, 200);
       net.Detail = "Пинг"; net.Detail2 = nm.Dead ? "ответа нет" : lost > 0 ? "потери " + lost + "%" : net.Temp.HasValue ? "без потерь" : "измеряю";
       net.Level = !nm.Link || nm.Dead ? Lv.Bad : Worst(pl, lost >= 25 ? Lv.Mid : pl);
       net.Advice = !nm.Link ? "Сеть не подключена. Проверь кабель или Wi-Fi." : nm.Dead ? "Интернет не отвечает. Проверь роутер." : pl == Lv.Bad ? "Пинг очень высокий, в играх будут задержки." : lost >= 25 ? "Интернет теряет часть данных." : pl == Lv.Mid ? "Пинг повышен, в играх может быть заметно." : "";
     } else net.Advice = "";
-    var parts = new List<Part> { cpu.Copy(), gpu.Copy(), ram.Copy(), ssd.Copy() }; if (Cfg.Show["net"] || SettingsForm.Live) parts.Add(net.Copy());
+    var parts = new List<Part> { cpu.Copy(), gpu.Copy(), ram.Copy(), ssd.Copy() }; if (Cfg.Show["net"] || SettingsForm.Live || Overlay.Live) parts.Add(net.Copy());
     var res = Sum(parts.ToArray()); res.TopCpu = procs.Cpu; res.TopRam = procs.Ram; res.Hot = ct == Lv.Bad || gt == Lv.Bad || rt == Lv.Bad || dt == Lv.Bad; return res;
   }
   public static Snap Sum(Part[] ps) {
@@ -155,34 +155,35 @@ class App : ApplicationContext {
   volatile Snap snap; volatile bool covered, stop; string wp = Desk.Stamp(); int wt; string lay; int bad;
   public App() {
     menu.Items.Add("", null, (s, e) => OpenSettings()); menu.Items.Add("", null, (s, e) => { OpenSettings(); sf.Show("Проверка", "Проверка ПК"); }); menu.Items.Add("", null, (s, e) => Hide(!off)); menu.Items.Add("", null, (s, e) => Quit()); tray = new NotifyIcon { Icon = Program.Ico, ContextMenuStrip = menu, Visible = true }; Names(); tray.DoubleClick += (s, e) => OpenSettings();
-    Games.Done = g => played = g; new Thread(Loop) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start(); Build(); tm.Tick += (s, e) => { try { Tick(); } catch (Exception x) { Program.Log(x); } }; tm.Start(); }
+    Games.Done = g => played = g; Fps.Kill(); over = new Overlay(); keys = new Hot { Press = i => { if (i == Hot.Open) OpenSettings(); else { over.Press(i); Over(); if (sf != null) sf.OverChanged(); } } }; Over(); new Thread(Loop) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start(); Build(); tm.Tick += (s, e) => { try { Tick(); } catch (Exception x) { Program.Log(x); } }; tm.Start(); }
   readonly ContextMenuStrip menu = new ContextMenuStrip { Renderer = new DarkMenu(), Font = new Font("Segoe UI", 10f) };
   void Names() { menu.Items[0].Text = L.T("Открыть"); menu.Items[1].Text = L.T("Проверить компьютер"); menu.Items[2].Text = L.T(off ? "Показать карточки" : "Спрятать карточки"); menu.Items[3].Text = L.T("Закрыть программу"); Say(); }
   // подсказка у часов: температуры видно, даже когда обои закрыты окнами. Windows принимает не больше 63 знаков
   void Say() { var s = snap; Func<string, string> t = k => { var p = s.Parts.FirstOrDefault(z => z.Key == k); return p != null && p.Temp.HasValue ? p.Temp.Value.ToString("0") + "°" : "нет данных"; }; var x = L.T(s == null ? L.App + ": состояние ПК" : L.App + ": процессор " + t("cpu") + ", видеокарта " + t("gpu")); if (x.Length > 63) x = x.Substring(0, 62) + "…"; if (tray.Text != x) tray.Text = x; }
+  Overlay over; Hot keys; void Over() { keys.Sync(over.Tick(snap)); }
   bool off; void Hide(bool v) { off = v; Names(); Build(); } // спрятать карточки до следующего запуска или пока не вернут
   // сменили язык: окно открываем заново на том же месте, карточки перерисуются сами
   void Relang() { Names(); var at = sf.Location; sf.Close(); OpenSettings(); sf.Location = at; sf.Show("Программа", "Настройки"); foreach (var w in walls) w.Update(snap); }
   SettingsForm sf; DateTime warned; bool wasHot;
   // окно должно выйти вперёд, даже если открыта другая программа
   static void Front(Form f) { if (f.WindowState == FormWindowState.Minimized) f.WindowState = FormWindowState.Normal; f.TopMost = true; f.TopMost = false; f.Activate(); }
-  void OpenSettings() { if (sf != null) { Front(sf); return; } sf = new SettingsForm(Build, () => snap, Quit); sf.Relang = Relang; sf.FormClosed += (s, e) => sf = null; sf.Show(); Front(sf); }
+  void OpenSettings() { if (sf != null) { Front(sf); return; } sf = new SettingsForm(Build, () => snap, Quit) { Over = Over }; sf.Relang = Relang; sf.FormClosed += (s, e) => sf = null; sf.Show(); Front(sf); }
   readonly Procs names = new Procs(); volatile Games.G played;
   // программа впереди на весь экран: для отчётов об играх. Саму игру не открываем и не меняем.
   string Full(out string nice) { nice = null; var f = N.GetForegroundWindow(); N.RECT r; if (f == IntPtr.Zero || !N.GetWindowRect(f, out r)) return null; var c = new StringBuilder(64); N.GetClassName(f, c, 64); if (c.ToString() == "Progman" || c.ToString() == "WorkerW") return null; var b = Screen.FromHandle(f).Bounds; if (r.L > b.Left || r.T > b.Top || r.R < b.Right || r.B < b.Bottom) return null; int pid; N.GetWindowThreadProcessId(f, out pid); try { using (var p = Process.GetProcessById(pid)) { nice = names.Nice(p.ProcessName + ".exe", pid); return p.ProcessName; } } catch { return null; } }
   static string Lay() { return string.Join(";", Screen.AllScreens.Select(s => s.Bounds.ToString())); }
-  void Loop() { Sensors s = null; while (!stop) { try { if (s == null) { var n = new Sensors(); n.Open(); s = n; } var r = s.Read(); snap = r; Hist.Feed(r, DateTime.UtcNow); string nice, exe = Full(out nice); Games.Feed(r, exe, nice, DateTime.Now); } catch (Exception e) { Program.Log(e); Thread.Sleep(5000); } for (int i = 0; i < (covered ? 5 : 1) && !stop; i++) { Thread.Sleep(1000); if (!covered) break; } } }
+  void Loop() { Sensors s = null; while (!stop) { try { if (s == null) { var n = new Sensors(); n.Open(); s = n; } var r = s.Read(); snap = r; Hist.Feed(r, DateTime.UtcNow); string nice, exe = Full(out nice); Games.Feed(r, exe, nice, DateTime.Now); } catch (Exception e) { Program.Log(e); Thread.Sleep(5000); } for (int i = 0; i < (covered && !Overlay.Live ? 5 : 1) && !stop; i++) { Thread.Sleep(1000); if (!covered || Overlay.Live) break; } } }
   void Build() { foreach (var w in walls) try { w.Dispose(); } catch { } walls.Clear(); lay = Lay(); if (off) return; foreach (var s in Screen.AllScreens) { var w = new Wall(s) { S = snap }; if (!w.Attach()) { w.Dispose(); continue; } walls.Add(w); } }
   static bool Hidden(Screen s) { var f = N.GetForegroundWindow(); if (f == IntPtr.Zero) return false; var b = new StringBuilder(64); N.GetClassName(f, b, 64); var c = b.ToString(); if (c == "Progman" || c == "WorkerW") return false; N.RECT r; if (!N.GetWindowRect(f, out r)) return false; var a = s.WorkingArea; return r.L <= a.Left && r.T <= a.Top && r.R >= a.Right && r.B >= a.Bottom; }
   void Tick() {
-    if (Program.ExitAsk.WaitOne(0)) { Quit(); return; } if (Program.OpenAsk.WaitOne(0)) OpenSettings();
+    if (Program.ExitAsk.WaitOne(0)) { Quit(); return; } if (Program.OpenAsk.WaitOne(0)) OpenSettings(); try { Over(); } catch (Exception x) { Program.Log(x); }
     var pg = played; if (pg != null) { played = null; if (sf != null) sf.GameDone(); if (Cfg.Report) tray.ShowBalloonTip(8000, L.T(pg.Name + ": отчёт готов"), L.T("Процессор до " + Hist.D(pg.Cpu) + ", видеокарта до " + Hist.D(pg.Gpu) + ". " + Games.Say(pg)), ToolTipIcon.None); }
     var sn = snap; if (sn != null) { if (sn.Hot && !wasHot && Cfg.Notify && (DateTime.Now - warned).TotalMinutes > 10) { warned = DateTime.Now; tray.ShowBalloonTip(8000, L.T("Перегрев"), L.T(sn.Text), ToolTipIcon.Warning); } wasHot = sn.Hot; } if (wt % 3 == 0) Say(); if (off) { wt++; covered = sf == null; return; }
     bool lost = walls.Count == 0 || walls.Any(w => !N.IsWindow(w.Handle) || !N.IsWindow(w.Host));
     if (lost || lay != Lay()) { if (++bad >= 3) { bad = 0; Build(); } return; } bad = 0;
     if (++wt % 5 == 0) { var p = Desk.Stamp(); if (p != wp) { wp = p; if (sf != null) sf.WallChanged(); foreach (var w in walls) { w.LoadBg(); w.Update(snap); } } }
     var hid = walls.Select(w => Hidden(w.Scr)).ToArray(); covered = hid.All(h => h); for (int i = 0; i < walls.Count; i++) if (!hid[i] && walls[i].S != snap) walls[i].Update(snap); }
-  void Quit() { stop = true; tm.Stop(); tray.Visible = false; if (sf != null) sf.Close(); foreach (var w in walls) w.Dispose(); ExitThread(); }
+  void Quit() { stop = true; tm.Stop(); tray.Visible = false; keys.Close(); over.Close(); if (sf != null) sf.Close(); foreach (var w in walls) w.Dispose(); ExitThread(); }
 }
 
 static class Program {
