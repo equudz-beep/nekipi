@@ -4,11 +4,13 @@ English | [Русский](README.ru.md)
 
 The name is Russian for “don't boil”. NEKIPI shows your PC status right on the Windows desktop: temperature, load, memory, disk and internet with a simple verdict (good, fair or bad) and advice on what to do.
 
+![Cards on the wallpaper](screens/en/wallpaper.png)
+
 ![Status](screens/en/status.png)
 
 ## Features
 
-- **Cards on your wallpaper.** Choose which cards to show, their place, size and color. The color can follow your wallpaper.
+- **Cards on your wallpaper.** Compact view: one small panel where only a row with a problem is colored, with the reason next to it. Detailed view: large cards with charts. Choose which cards to show, their place, size and color. The color can follow your wallpaper.
 - **In-game overlay.** Frames per second and lows, frame time in milliseconds, graphics card, processor, memory and ping to the game server on top of your game. The detailed view adds a stutter graph, full latency and what holds the game back. It appears by itself when a game is full screen. You choose the readings, look, corner and size.
 - **Hotkeys that work in games.** Set your own key for nine commands: the overlay, the cards, the checkup and more. Any of them can be changed or cleared.
 - **PC checkup.** 12 checks: temperature, disk space and health, memory speed, screen refresh rate, drivers, Windows support, sudden shutdowns, hardware errors, protection and more.
@@ -29,7 +31,7 @@ The name is Russian for “don't boil”. NEKIPI shows your PC status right on t
 ![What to buy](screens/en/advice.png)
 ![History](screens/en/history.png)
 
-Some data in the overlay, checkup, advice and history screenshots is sample data.
+Some data in the cards, overlay, checkup, advice and history screenshots is sample data.
 
 ## Install
 

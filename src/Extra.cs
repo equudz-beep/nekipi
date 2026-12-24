@@ -18,10 +18,12 @@ class Procs {
       Ram = ram.OrderByDescending(x => x.Value).Take(6).Select(x => new Row { Exe = x.Key, Name = Nice(x.Key, pid[x.Key]), Path = PathOf(x.Key), V = (float)(x.Value / 1073741824.0) }).ToArray(); prev = cur; at = now;
     } finally { if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf); } }
   readonly Dictionary<string, string> paths = new Dictionary<string, string>(); string PathOf(string exe) { string r; return paths.TryGetValue(exe, out r) ? r : null; }
+  // части Windows, которые сами себя называют непонятно
+  static readonly Dictionary<string, string> Sys = new Dictionary<string, string> { { "svchost.exe", "Службы Windows" }, { "dwm.exe", "Рабочий стол Windows" }, { "wmiprvse.exe", "Сведения о системе Windows" }, { "msmpeng.exe", "Защитник Windows" }, { "searchindexer.exe", "Поиск Windows" }, { "searchhost.exe", "Поиск Windows" }, { "searchprotocolhost.exe", "Поиск Windows" }, { "tiworker.exe", "Обновление Windows" }, { "trustedinstaller.exe", "Обновление Windows" }, { "mousocoreworker.exe", "Обновление Windows" }, { "audiodg.exe", "Звук Windows" }, { "registry", "Реестр Windows" }, { "csrss.exe", "Система Windows" }, { "lsass.exe", "Система Windows" }, { "services.exe", "Система Windows" } };
   public string Nice(string exe, int pid) {
-    string r; if (nice.TryGetValue(exe, out r)) return r; r = exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? exe.Substring(0, exe.Length - 4) : exe;
-    if (exe == "System") r = "Система Windows"; else if (exe == "Memory Compression") r = "Сжатая память"; else if (exe.ToLower() == "svchost.exe") r = "Службы Windows"; else if (exe.ToLower() == "dwm.exe") r = "Рабочий стол Windows";
-    else { var h = OpenProcess(0x1000, false, pid); if (h != IntPtr.Zero) try { var b = new StringBuilder(1024); int n = 1024; if (QueryFullProcessImageName(h, 0, b, ref n)) { paths[exe] = b.ToString(); var d = FileVersionInfo.GetVersionInfo(b.ToString()).FileDescription; if (!string.IsNullOrWhiteSpace(d) && d.Trim().Length <= 40) r = d.Trim(); } } catch { } finally { CloseHandle(h); } }
+    string r; if (nice.TryGetValue(exe, out r)) return r; var bare = exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? exe.Substring(0, exe.Length - 4) : exe; r = bare;
+    if (exe == "System") r = "Система Windows"; else if (exe == "Memory Compression") r = "Сжатая память"; else if (Sys.TryGetValue(exe.ToLower(), out r)) { }
+    else { r = bare; var h = OpenProcess(0x1000, false, pid); if (h != IntPtr.Zero) try { var b = new StringBuilder(1024); int n = 1024; if (QueryFullProcessImageName(h, 0, b, ref n)) { paths[exe] = b.ToString(); var d = FileVersionInfo.GetVersionInfo(b.ToString()).FileDescription; if (!string.IsNullOrWhiteSpace(d) && d.Trim().Length <= 40) r = d.Trim(); } } catch { } finally { CloseHandle(h); } }
     return nice[exe] = r; }
 }
 
