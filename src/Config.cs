@@ -3,7 +3,7 @@ using System; using System.Collections.Generic; using System.Drawing; using Syst
 static class Cfg {
   public static Color Accent = Color.FromArgb(214, 107, 255); public static int Alpha = 178, Scale = 100, PosX = 100, PosY = 0; public static bool Notify = false, Report = true, Auto = true; public static string Lang = ""; public static int OvMode = 0, OvView = 0, OvCorner = 0, OvScale = 100, OvSeen = 0; // оверлей: 0 сам в играх, 1 по клавише, 2 выключен; вид: 0 строка, 1 столбик; угол: 0 и 1 сверху, 2 и 3 снизу // Auto: цвет под обои
   public static readonly Dictionary<string, bool> Show = new Dictionary<string, bool> { { "cpu", true }, { "gpu", true }, { "ram", true }, { "ssd", true }, { "net", true }, { "top", true } };
-  public static readonly Dictionary<string, bool> Ov = new Dictionary<string, bool> { { "ov_fps", true }, { "ov_gpu", true }, { "ov_cpu", true }, { "ov_ram", true }, { "ov_net", true } }; public static readonly Keys[] Key = (Keys[])Hot.Def.Clone();
+  public static readonly Dictionary<string, bool> Ov = new Dictionary<string, bool> { { "ov_fps", true }, { "ov_ms", true }, { "ov_gpu", true }, { "ov_cpu", true }, { "ov_ram", true }, { "ov_net", true } }; public static readonly Keys[] Key = (Keys[])Hot.Def.Clone();
   static readonly string F = Path.Combine(Program.Data, "settings.ini");
   static int Num(string v, int lo, int hi, int def) { int n; return int.TryParse(v, out n) ? Math.Max(lo, Math.Min(hi, n)) : def; }
   public static void Load() { try { if (File.Exists(F)) foreach (var l in File.ReadAllLines(F)) { var i = l.IndexOf('='); if (i < 1) continue; string k = l.Substring(0, i).Trim(), v = l.Substring(i + 1).Trim(); int c;
