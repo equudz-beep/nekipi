@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 using System.Drawing.Imaging; using System.Drawing.Text; using System.IO; using System.Reflection; using System.Linq; using System.Runtime.InteropServices;
 using System.Text; using System.Threading; using System.Windows.Forms; using LibreHardwareMonitor.Hardware;
 
-[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("1.8.1.0")]
+[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("1.9.0.0")]
 
 static class N {
   public delegate bool EnumProc(IntPtr h, IntPtr l);
@@ -201,6 +201,7 @@ static class Program {
   public static readonly Icon Ico = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   public const string Task = L.App;
   public static readonly string Data = Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LiveWallpaper")).FullName;
+  public static string LogText { get { try { return File.Exists(LogF) ? File.ReadAllText(LogF) : ""; } catch { return ""; } } }
   static readonly string LogF = Path.Combine(Data, "log.txt");
   public static void Log(Exception e) { try { if (File.Exists(LogF) && new FileInfo(LogF).Length > 200000) File.Delete(LogF); File.AppendAllText(LogF, DateTime.Now + " " + e + "\r\n"); } catch { } }
   public static EventWaitHandle OpenAsk, ExitAsk;

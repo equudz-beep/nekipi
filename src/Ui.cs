@@ -144,9 +144,9 @@ class Tab : GlassControl {
 
 // Область с живыми данными: перерисовывается сама, без остального окна
 class Area : GlassControl {
-  readonly Action<Graphics, float, float> d; Action go; public Action Go { set { go = value; Cursor = Cursors.Hand; Click += (s, e) => go(); } } // по такой области можно щёлкнуть
+  readonly Action<Graphics, float, float> d; Action go; public bool Plain; public Action Go { set { go = value; Cursor = Cursors.Hand; Click += (s, e) => go(); } } // по такой области можно щёлкнуть
   public Area(Action<Graphics, float, float> draw) { d = draw; TabStop = false; SetStyle(ControlStyles.Selectable, false); Cursor = Cursors.Default; }
-  protected override void Draw(Graphics g, float w, float h) { if (go != null && Hot) Ui.Fill(g, new RectangleF(0, 0, w, h), 24, Color.FromArgb(Down ? 34 : 20, 255, 255, 255)); d(g, w, h); }
+  protected override void Draw(Graphics g, float w, float h) { if (go != null && Hot && !Plain) Ui.Fill(g, new RectangleF(0, 0, w, h), 24, Color.FromArgb(Down ? 34 : 20, 255, 255, 255)); d(g, w, h); }
 }
 
 class DarkMenu : ToolStripProfessionalRenderer {

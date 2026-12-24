@@ -13,6 +13,7 @@ The name is Russian for “don't boil”. NEKIPI shows your PC status right on t
 - **Cards on your wallpaper.** Two views. Mini: one small panel where only a row with a problem is colored, with the reason next to it. Detailed, the default: large cards with charts. Choose which cards to show, their place, size and color. The color can follow your wallpaper.
 - **In-game overlay.** Frames per second and lows, frame time in milliseconds, graphics card, processor, memory and ping to the game server on top of your game. The detailed view adds a stutter graph, full latency and what holds the game back. It appears by itself when a game is full screen. You choose the readings, look, corner and size.
 - **Hotkeys that work in games.** Set your own key for nine commands: the overlay, the cards, the checkup and more. Any of them can be changed or cleared.
+- **Helper.** Ask in your own words, like “game is slow” or “no sound”. It finds the answer, shows what the sensors see right now and gives you a button to the right place. 26 answers, no internet needed.
 - **PC checkup.** 12 checks: temperature, disk space and health, memory speed, screen refresh rate, drivers, Windows support, sudden shutdowns, hardware errors, protection and more.
 - **What to buy.** What your PC lacks: what to buy now, what to upgrade for more speed, what to fix for free and which parts fit. The app names no models or prices.
 - **Drivers.** Which ones are missing and where to get them, what is installed now and, at the press of a button, what newer ones Windows offers. The app installs nothing itself.
@@ -50,7 +51,7 @@ So far it has been tested on one PC with an AMD processor and graphics card. If 
 - Startup items are turned off the same way Task Manager does it, and can be turned back on.
 - The overlay is a separate window on top of the game. Nothing is injected into the game, and the app does not read its memory or files. Frames are counted from events that Windows itself reports. The overlay is not visible in exclusive full screen: choose Borderless in the game.
 - Administrator rights are needed for the processor sensor and the frame counter.
-- The app only goes online to ping 8.8.8.8 or 77.88.8.8, and the server of your game while the overlay shows game ping. Once a day it asks GitHub for the latest version number, you can turn this off in settings. The speed test runs only when you press its button: it uses Selectel, OVH and Cloudflare servers and up to 450 MB of traffic. Newer drivers are searched for by Windows Update itself, also only when you press a button. The app itself never sends your PC data anywhere.
+- The app only goes online to ping 8.8.8.8 or 77.88.8.8, and the server of your game while the overlay shows game ping. Once a day it asks GitHub for the latest version number, you can turn this off in settings. The speed test runs only when you press its button: it uses Selectel, OVH and Cloudflare servers and up to 450 MB of traffic. Newer drivers are searched for by Windows Update itself, also only when you press a button. The app itself never sends your PC data anywhere. Report a problem only opens a filled-in GitHub page in your browser, and you decide whether to submit it.
 
 ## Build
 
@@ -68,7 +69,7 @@ Terms of the app and of the authors of the parts inside it: `src/Лицензи�
 
 ## Feedback
 
-Found a bug or have an idea? Open an issue. Include your Windows version, processor and graphics card: the Copy report button in the Checkup section gives you all of it.
+Found a bug or have an idea? In the app open Checkup, Helper and press Report a problem: it shows the text first, then opens a ready issue here. You can also open an issue by hand.
 
 Native speakers have not reviewed the translations yet. If something sounds wrong, fix the line in `src/lang.txt` or open an issue.
 

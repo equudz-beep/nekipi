@@ -3,6 +3,9 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 // Всё, что программа умеет менять в компьютере. Правила: только по кнопке человека, только обратимое или заведомо ненужное, чужие файлы не трогаем.
 static class Care {
   public static string Size(long b) { return b >= 1L << 30 ? (b / 1073741824.0).ToString("0.0") + " ГБ" : b >= 1 << 20 ? (b / 1048576.0).ToString("0") + " МБ" : b > 0 ? Math.Max(1, b / 1024) + " КБ" : "пусто"; }
+  // длинный адрес: Проводник обрезает его на 259 знаках, поэтому передаём через маленький файл-ярлык и потом удаляем
+  public static string LinkFile(string url) { var f = Path.Combine(Path.GetTempPath(), "nekipi-" + Guid.NewGuid().ToString("N") + ".url"); File.WriteAllText(f, "[InternetShortcut]\r\nURL=" + url + "\r\n", System.Text.Encoding.ASCII); return f; }
+  public static void Link(string url) { if (url.Length < 250) { Open(url); return; } try { var f = LinkFile(url); Open(f); new System.Threading.Thread(() => { System.Threading.Thread.Sleep(20000); try { File.Delete(f); } catch { } }) { IsBackground = true }.Start(); } catch (Exception e) { Program.Log(e); } }
   public static void Open(string what) { try { Process.Start(new ProcessStartInfo("explorer.exe", "\"" + what + "\"") { UseShellExecute = false }); } catch (Exception e) { Program.Log(e); } } // через проводник: без прав администратора
 
   // ---- Очистка ----
