@@ -62,8 +62,8 @@ class GlassForm : Form {
   [StructLayout(LayoutKind.Sequential)] public struct Box4 { public int L, T, R, B; }
   // пока человек тянет край: держим пропорции, неподвижной остаётся противоположная сторона
   public Box4 Keep(Box4 r, int edge) { float zw = (r.R - r.L) / (float)baseW, zh = (r.B - r.T) / (float)baseH, z = Clamp(edge < 3 ? zw : edge == 3 || edge == 6 ? zh : Math.Max(zw, zh)); int w = (int)Math.Round(baseW * z), h = (int)Math.Round(baseH * z); if (edge == 1 || edge == 4 || edge == 7) r.L = r.R - w; else r.R = r.L + w; if (edge == 3 || edge == 4 || edge == 5) r.T = r.B - h; else r.B = r.T + h; return r; }
-  // за что взялась мышка: край 7 точек, правый нижний угол 22
-  int Edge(Point p) { int w = ClientSize.Width, h = ClientSize.Height, e = P(7), c = P(22); if (p.X >= w - c && p.Y >= h - c) return 17; bool l = p.X < e, r = p.X >= w - e, t = p.Y < e, b = p.Y >= h - e; if (t) return p.X < c ? 13 : p.X >= w - c ? 14 : 12; if (b) return p.X < c ? 16 : 15; return l ? p.Y < c ? 13 : p.Y >= h - c ? 16 : 10 : r ? p.Y < c ? 14 : 11 : 0; }
+  // за что взялась мышка: край 10 точек, правый нижний угол 26
+  int Edge(Point p) { int w = ClientSize.Width, h = ClientSize.Height, e = P(10), c = P(26); if (p.X >= w - c && p.Y >= h - c) return 17; bool l = p.X < e, r = p.X >= w - e, t = p.Y < e, b = p.Y >= h - e; if (t) return p.X < c ? 13 : p.X >= w - c ? 14 : 12; if (b) return p.X < c ? 16 : 15; return l ? p.Y < c ? 13 : p.Y >= h - c ? 16 : 10 : r ? p.Y < c ? 14 : 11 : 0; }
   public int P(float v) { return (int)Math.Round(v * Z); }
   public T Put<T>(T c, float x, float y, float w, float h) where T : Control { spots[c] = new RectangleF(x, y, w, h); c.Bounds = new Rectangle(P(x), P(y), P(w), P(h)); Controls.Add(c); return c; }
   protected void Say(string s, float x, float y, float w, float h, float px, bool bold = false, Color? c = null) { Texts.Add(new Txt { S = s, R = new RectangleF(x, y, w, h), Px = px, Bold = bold, C = c ?? (bold ? Ui.Ink : Ui.Ink2) }); }
@@ -90,14 +90,16 @@ class GlassForm : Form {
   protected override void OnPaint(PaintEventArgs e) { if (back != null) e.Graphics.DrawImage(back, e.ClipRectangle, e.ClipRectangle, GraphicsUnit.Pixel); }
   // Windows не даёт тянуть окно без рамки (пункт «Размер» у него выключен), поэтому тянем сами
   int pull; Point pullAt; Rectangle pullFrom;
+  static Cursor Arrows(int code) { return code == 10 || code == 11 ? Cursors.SizeWE : code == 12 || code == 15 ? Cursors.SizeNS : code == 13 || code == 17 ? Cursors.SizeNWSE : code == 14 || code == 16 ? Cursors.SizeNESW : null; }
   bool Pull(ref Message m) { if (!Grow) return false;
+    if (m.Msg == 0x20 && m.WParam == Handle) { var k = Arrows((int)((long)m.LParam & 0xFFFF)); if (k == null || WindowState != FormWindowState.Normal) return false; Cursor.Current = k; return true; } // две стрелочки у края, как у обычных окон
     if (m.Msg == 0xA3) { if ((int)m.WParam == 2) SetZoom(Math.Abs(Z / Dpi - Usual) > .01f ? Usual : 99); return true; } // двойной щелчок по шапке: на весь экран и обратно
-    if (m.Msg == 0xA1 && (int)m.WParam >= 10 && (int)m.WParam <= 17 && WindowState == FormWindowState.Normal) { if (Desk.TestFile == null) Activate(); pull = (int)m.WParam - 9; pullAt = Spot(m.LParam); pullFrom = Bounds; Capture = true; return true; }
+    if (m.Msg == 0xA1 && (int)m.WParam >= 10 && (int)m.WParam <= 17 && WindowState == FormWindowState.Normal) { if (Desk.TestFile == null) Activate(); pull = (int)m.WParam - 9; pullAt = Spot(m.LParam); pullFrom = Bounds; Capture = true; Cursor.Current = Arrows(pull + 9); return true; }
     if (pull == 0) return false; if (m.Msg == 0x202 || m.Msg == 0x215) { pull = 0; Capture = false; if (Bounds.Size != pullFrom.Size) { Zoom = Z / Dpi; ZoomDone(); } return true; } if (m.Msg != 0x200) return false;
     var p = PointToScreen(Spot(m.LParam)); int dx = p.X - pullAt.X, dy = p.Y - pullAt.Y; var r = new Box4 { L = pullFrom.Left, T = pullFrom.Top, R = pullFrom.Right, B = pullFrom.Bottom }; if (pull == 1 || pull == 4 || pull == 7) r.L += dx; else if (pull != 3 && pull != 6) r.R += dx; if (pull == 3 || pull == 4 || pull == 5) r.T += dy; else if (pull > 5) r.B += dy;
     r = Keep(r, pull); var n = Rectangle.FromLTRB(r.L, r.T, r.R, r.B); if (n != Bounds) Bounds = n; return true; }
   static Point Spot(IntPtr l) { return new Point((short)((long)l & 0xFFFF), (short)(((long)l >> 16) & 0xFFFF)); }
-  protected override void WndProc(ref Message m) { if (Pull(ref m)) { m.Result = IntPtr.Zero; return; } base.WndProc(ref m); if (m.Msg == 0x84 && (int)m.Result == 1) { var p = PointToClient(new Point((short)((long)m.LParam & 0xFFFF), (short)(((long)m.LParam >> 16) & 0xFFFF))); int e = Grow ? Edge(p) : 0; if (e > 0) m.Result = (IntPtr)e; else if (p.Y < P(62)) m.Result = (IntPtr)2; }
+  protected override void WndProc(ref Message m) { if (Pull(ref m)) { m.Result = (IntPtr)(m.Msg == 0x20 ? 1 : 0); return; } base.WndProc(ref m); if (m.Msg == 0x84 && (int)m.Result == 1) { var p = PointToClient(new Point((short)((long)m.LParam & 0xFFFF), (short)(((long)m.LParam >> 16) & 0xFFFF))); int e = Grow ? Edge(p) : 0; if (e > 0) m.Result = (IntPtr)e; else if (p.Y < P(62)) m.Result = (IntPtr)2; }
   }
   protected override void Dispose(bool d) { base.Dispose(d); if (d) { if (back != null) back.Dispose(); if (src != null) src.Dispose(); if (small != null) small.Dispose(); fade.Dispose(); back = src = small = null; } }
 }
