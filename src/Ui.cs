@@ -43,7 +43,7 @@ class GlassForm : Form {
   // фон окна: обои человека, кусок ровно под окном, поэтому окно выглядит стеклянным
   public GlassForm(string t, string s, int w, int h) {
     baseW = w; baseH = h; Z = Math.Min(Dpi * (Zoom > 0 ? Zoom : Usual), Hi(Screen.PrimaryScreen)); title = t; sub = s;
-    Reload(Screen.PrimaryScreen); Text = L.T(t + (s == "" ? "" : ": " + s)); FormBorderStyle = FormBorderStyle.None; AutoScaleMode = AutoScaleMode.None; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(P(w), P(h)); BackColor = Color.FromArgb(20, 6, 30); ForeColor = Ui.Ink; KeyPreview = true; Font = new Font("Segoe UI", 15 * Z, GraphicsUnit.Pixel); SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
+    Reload(Screen.PrimaryScreen); Text = L.T(t + (s == "" ? "" : ": " + s)); FormBorderStyle = FormBorderStyle.None; AutoScaleMode = AutoScaleMode.None; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(P(w), P(h)); BackColor = Color.FromArgb(20, 6, 30); ForeColor = Ui.Ink; KeyPreview = true; MaximizeBox = false; Font = new Font("Segoe UI", 15 * Z, GraphicsUnit.Pixel); SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
     var x = new GlassButton("", 1) { Glyph = true, AccessibleName = L.T("Закрыть"), TabStop = false }; Put(x, w - 50, 12, 36, 32); x.Click += (a, b) => Close(); if (h > 430) { var mi = new GlassButton("", 1) { Glyph = true, Min = true, AccessibleName = L.T("Свернуть"), TabStop = false }; Put(mi, w - 90, 12, 36, 32); mi.Click += (a, b) => WindowState = FormWindowState.Minimized; } KeyDown += (a, b) => { if (b.KeyCode == Keys.Escape) Close(); }; }
   // Размер окна: всё внутри хранится в «обычных» единицах, а Z переводит их в точки экрана. Поэтому при растягивании окно растёт целиком, вместе с буквами
   public static float Zoom = 1; // размер, который выбрал человек; 0: обычный
@@ -91,13 +91,14 @@ class GlassForm : Form {
   // Windows не даёт тянуть окно без рамки (пункт «Размер» у него выключен), поэтому тянем сами
   int pull; Point pullAt; Rectangle pullFrom;
   bool Pull(ref Message m) { if (!Grow) return false;
+    if (m.Msg == 0xA3) { if ((int)m.WParam == 2) SetZoom(Math.Abs(Z / Dpi - Usual) > .01f ? Usual : 99); return true; } // двойной щелчок по шапке: на весь экран и обратно
     if (m.Msg == 0xA1 && (int)m.WParam >= 10 && (int)m.WParam <= 17 && WindowState == FormWindowState.Normal) { if (Desk.TestFile == null) Activate(); pull = (int)m.WParam - 9; pullAt = Spot(m.LParam); pullFrom = Bounds; Capture = true; return true; }
     if (pull == 0) return false; if (m.Msg == 0x202 || m.Msg == 0x215) { pull = 0; Capture = false; if (Bounds.Size != pullFrom.Size) { Zoom = Z / Dpi; ZoomDone(); } return true; } if (m.Msg != 0x200) return false;
     var p = PointToScreen(Spot(m.LParam)); int dx = p.X - pullAt.X, dy = p.Y - pullAt.Y; var r = new Box4 { L = pullFrom.Left, T = pullFrom.Top, R = pullFrom.Right, B = pullFrom.Bottom }; if (pull == 1 || pull == 4 || pull == 7) r.L += dx; else if (pull != 3 && pull != 6) r.R += dx; if (pull == 3 || pull == 4 || pull == 5) r.T += dy; else if (pull > 5) r.B += dy;
     r = Keep(r, pull); var n = Rectangle.FromLTRB(r.L, r.T, r.R, r.B); if (n != Bounds) Bounds = n; return true; }
   static Point Spot(IntPtr l) { return new Point((short)((long)l & 0xFFFF), (short)(((long)l >> 16) & 0xFFFF)); }
   protected override void WndProc(ref Message m) { if (Pull(ref m)) { m.Result = IntPtr.Zero; return; } base.WndProc(ref m); if (m.Msg == 0x84 && (int)m.Result == 1) { var p = PointToClient(new Point((short)((long)m.LParam & 0xFFFF), (short)(((long)m.LParam >> 16) & 0xFFFF))); int e = Grow ? Edge(p) : 0; if (e > 0) m.Result = (IntPtr)e; else if (p.Y < P(62)) m.Result = (IntPtr)2; }
-    if (Grow && m.Msg == 0xA3 && (int)m.WParam == 2) SetZoom(Math.Abs(Z / Dpi - Usual) > .01f ? Usual : 99); } // двойной щелчок по шапке: на весь экран и обратно
+  }
   protected override void Dispose(bool d) { base.Dispose(d); if (d) { if (back != null) back.Dispose(); if (src != null) src.Dispose(); if (small != null) small.Dispose(); fade.Dispose(); back = src = small = null; } }
 }
 
