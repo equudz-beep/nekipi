@@ -45,6 +45,9 @@ class Sensors {
   readonly Procs procs = new Procs(); readonly NetMon nm = new NetMon();
   // Нужна LibreHardwareMonitorLib 0.9.6 или новее (драйвер PawnIO). Старые версии ставят уязвимый WinRing0.
   public void Open() { if (typeof(Computer).Assembly.GetType("LibreHardwareMonitor.Hardware.Ring0") != null) throw new Exception("Старая библиотека датчиков, не запускаю"); pc.Open(); }
+  public void Close() { try { pc.Close(); } catch (Exception e) { Program.Log(e); } }
+  // сразу после включения драйвер датчика может опоздать: до трёх раз открываем датчики заново
+  public static bool Late(Snap r, int tries, double sec) { return tries < 3 && sec >= 30 * (tries + 1) && !r.Parts[0].Temp.HasValue && Doctor.HasDriver; }
   public void Dump(string f) { Open(); for (int i = 0; i < 3; i++) { foreach (var h in pc.Hardware) h.Update(); Thread.Sleep(1000); } File.WriteAllLines(f, pc.Hardware.SelectMany(h => new[] { "== " + h.HardwareType + " " + h.Name }.Concat(h.Sensors.Select(q => q.SensorType + " | " + q.Name + " | " + q.Value)))); }
   static float? Get(IHardware h, SensorType t, params string[] names) {
     if (h == null) return null;
@@ -144,7 +147,7 @@ class Wall : NativeWindow, IDisposable {
     var def = N.FindWindowEx(pm, IntPtr.Zero, "SHELLDLL_DefView", null); IntPtr parent, after;
     bool raised = (N.GetWindowLong(pm, -20) & 0x200000) != 0 && def != IntPtr.Zero;
     if (raised) { parent = pm; after = def; }
-    else { IntPtr ww = IntPtr.Zero; N.EnumWindows((t, l) => { if (N.FindWindowEx(t, IntPtr.Zero, "SHELLDLL_DefView", null) != IntPtr.Zero) ww = N.FindWindowEx(IntPtr.Zero, t, "WorkerW", null); return true; }, IntPtr.Zero); parent = ww != IntPtr.Zero ? ww : pm; after = IntPtr.Zero; }
+    else { IntPtr ww = IntPtr.Zero; bool icons = false; N.EnumWindows((t, l) => { if (N.FindWindowEx(t, IntPtr.Zero, "SHELLDLL_DefView", null) != IntPtr.Zero) { icons = true; ww = N.FindWindowEx(IntPtr.Zero, t, "WorkerW", null); } return true; }, IntPtr.Zero); if (!icons) return false; /* сразу после включения рабочий стол ещё не готов: попробуем позже */ parent = ww != IntPtr.Zero ? ww : pm; after = IntPtr.Zero; }
     var q = new N.RECT { L = R.Left, T = R.Top, R = R.Right, B = R.Bottom }; N.MapWindowPoints(IntPtr.Zero, parent, ref q, 2);
     // сразу дочернее окно рабочего стола: если переносить готовое, Windows 11 его не показывает
     CreateHandle(new CreateParams { Parent = parent, Style = 0x40000000 | 0x04000000, ExStyle = 0x80000 | 0x08000000, X = q.L, Y = q.T, Width = R.Width, Height = R.Height });
@@ -180,7 +183,7 @@ class App : ApplicationContext {
   // программа впереди на весь экран: для отчётов об играх. Саму игру не открываем и не меняем.
   string Full(out string nice) { nice = null; var f = N.GetForegroundWindow(); N.RECT r; if (f == IntPtr.Zero || !N.GetWindowRect(f, out r)) return null; var c = new StringBuilder(64); N.GetClassName(f, c, 64); if (c.ToString() == "Progman" || c.ToString() == "WorkerW") return null; var b = Screen.FromHandle(f).Bounds; if (r.L > b.Left || r.T > b.Top || r.R < b.Right || r.B < b.Bottom) return null; int pid; N.GetWindowThreadProcessId(f, out pid); try { using (var p = Process.GetProcessById(pid)) { nice = names.Nice(p.ProcessName + ".exe", pid); return p.ProcessName; } } catch { return null; } }
   static string Lay() { return string.Join(";", Screen.AllScreens.Select(s => s.Bounds.ToString())); }
-  void Loop() { Sensors s = null; while (!stop) { try { if (s == null) { var n = new Sensors(); n.Open(); s = n; } var r = s.Read(); snap = r; Hist.Feed(r, DateTime.UtcNow); string nice, exe = Full(out nice); Games.Feed(r, exe, nice, DateTime.Now); } catch (Exception e) { Program.Log(e); Thread.Sleep(5000); } for (int i = 0; i < (covered && !Overlay.Live ? 5 : 1) && !stop; i++) { Thread.Sleep(1000); if (!covered || Overlay.Live) break; } } }
+  void Loop() { Sensors s = null; int tries = 0; var open = DateTime.Now; while (!stop) { try { if (s == null) { var n = new Sensors(); n.Open(); s = n; open = DateTime.Now; } var r = s.Read(); snap = r; if (Sensors.Late(r, tries, (DateTime.Now - open).TotalSeconds)) { tries++; var q = s; s = null; q.Close(); } Hist.Feed(r, DateTime.UtcNow); string nice, exe = Full(out nice); Games.Feed(r, exe, nice, DateTime.Now); } catch (Exception e) { Program.Log(e); Thread.Sleep(5000); } for (int i = 0; i < (covered && !Overlay.Live ? 5 : 1) && !stop; i++) { Thread.Sleep(1000); if (!covered || Overlay.Live) break; } } }
   void Build() { foreach (var w in walls) try { w.Dispose(); } catch { } walls.Clear(); lay = Lay(); if (off) return; foreach (var s in Screen.AllScreens) { var w = new Wall(s) { S = snap }; if (!w.Attach()) { w.Dispose(); continue; } walls.Add(w); } }
   static bool Hidden(Screen s) { var f = N.GetForegroundWindow(); if (f == IntPtr.Zero) return false; var b = new StringBuilder(64); N.GetClassName(f, b, 64); var c = b.ToString(); if (c == "Progman" || c == "WorkerW") return false; N.RECT r; if (!N.GetWindowRect(f, out r)) return false; var a = s.WorkingArea; return r.L <= a.Left && r.T <= a.Top && r.R >= a.Right && r.B >= a.Bottom; }
   void Tick() {
@@ -203,7 +206,7 @@ static class Program {
   public static EventWaitHandle OpenAsk, ExitAsk;
   [STAThread] static void Main(string[] a) {
     // Датчику процессора нужны права администратора. Установщик создаёт задание, через него программа стартует с ними без вопросов.
-    if (a.Length == 0 && !new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator)) try { using (var t = Process.Start(new ProcessStartInfo("schtasks.exe", "/run /tn \"" + Task + "\"") { UseShellExecute = false, CreateNoWindow = true })) if (t.WaitForExit(5000) && t.ExitCode == 0) return; } catch { }
+    if (a.Length == 0 && !new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator)) for (int i = 0; i < (Stopwatch.GetTimestamp() / Stopwatch.Frequency < 300 ? 5 : 1); i++) try { if (i > 0) Thread.Sleep(3000); using (var t = Process.Start(new ProcessStartInfo("schtasks.exe", "/run /tn \"" + Task + "\"") { UseShellExecute = false, CreateNoWindow = true })) { if (!t.WaitForExit(20000)) { t.Kill(); continue; } if (t.ExitCode == 0) return; } } catch { }
     try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
     Cfg.Load(); var la = a.FirstOrDefault(z => z.StartsWith("lang=")); a = a.Where(z => z != la).ToArray(); L.Set(la != null ? la.Substring(5) : Cfg.Lang); OpenAsk = new EventWaitHandle(false, EventResetMode.AutoReset, "PcLiveWallpaperSettings"); ExitAsk = new EventWaitHandle(false, EventResetMode.AutoReset, "PcLiveWallpaperExit");
     if (a.Length >= 4 && a[0].StartsWith("--ui")) { // снимки окон на чужих обоях: --ui папка картинка расположение
