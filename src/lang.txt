@@ -956,3 +956,7 @@ Windows или антивирус ругается на NEKIPI|Windows or antivi
 Найди NEKIPI в списке приложений и нажми «Удалить».|Find NEKIPI in the app list and press “Uninstall”.|Busca NEKIPI en la lista y pulsa «Desinstalar».|Ache o NEKIPI na lista e aperte “Desinstalar”.|Suche NEKIPI in der App-Liste und klicke auf „Deinstallieren“.|Trouve NEKIPI dans la liste et clique sur « Désinstaller ».
 Датчик PawnIO останется: он бывает нужен другим.|The PawnIO sensor stays: other apps may need it.|El sensor PawnIO se queda: otros programas pueden usarlo.|O sensor PawnIO fica: outros programas podem precisar dele.|Der Sensor PawnIO bleibt: Andere Programme brauchen ihn vielleicht.|Le capteur PawnIO reste : d'autres programmes peuvent en avoir besoin.
 Напиши, чего не хватило, это поможет программе.|Tell us what was missing, it helps the app.|Cuéntanos qué faltó, eso ayuda al programa.|Conte o que faltou, isso ajuda o programa.|Schreib, was gefehlt hat, das hilft dem Programm.|Dis ce qui manquait, cela aide le programme.
+# --- размер окна
+Ctrl и + или −|Ctrl and + or −|Ctrl y + o −|Ctrl e + ou −|Strg und + oder −|Ctrl et + ou −
+Размер окна|Window size|Tamaño de ventana|Tamanho da janela|Fenstergröße|Taille de fenêtre
+Окно можно растянуть мышкой|Resize the window with the mouse|La ventana se agranda con el ratón|A janela aumenta com o mouse|Fenster per Maus vergrößern|Fenêtre redimensionnable à la souris

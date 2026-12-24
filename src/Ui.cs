@@ -39,24 +39,43 @@ static class Ui {
 class GlassForm : Form {
   [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int n);
   protected class Txt { public string S; public RectangleF R; public float Px; public bool Bold; public Color C; }
-  public static readonly Color FieldBg = Color.FromArgb(26, 20, 34); protected readonly List<RectangleF> Fields = new List<RectangleF>(); protected readonly List<RectangleF> Panels = new List<RectangleF>(); protected readonly List<Txt> Texts = new List<Txt>(); public readonly float Z; Bitmap src, back, small; float light; Rectangle scr; readonly Timer fade = new Timer { Interval = 15 }; readonly string title, sub; protected float BarY, LineY, HeadPx = 20; protected float TitleEnd; protected virtual void Extra(Graphics g) { } public Bitmap Soft { get { return small; } } public Bitmap Src { get { return src; } } public Bitmap Back { get { return back; } }
+  public static readonly Color FieldBg = Color.FromArgb(26, 20, 34); protected readonly List<RectangleF> Fields = new List<RectangleF>(); protected readonly List<RectangleF> Panels = new List<RectangleF>(); protected readonly List<Txt> Texts = new List<Txt>(); public float Z { get; private set; } Bitmap src, back, small; float light; Rectangle scr; readonly Timer fade = new Timer { Interval = 15 }; readonly string title, sub; protected float BarY, LineY, HeadPx = 20; protected float TitleEnd; protected virtual void Extra(Graphics g) { } public Bitmap Soft { get { return small; } } public Bitmap Src { get { return src; } } public Bitmap Back { get { return back; } }
   // фон окна: обои человека, кусок ровно под окном, поэтому окно выглядит стеклянным
   public GlassForm(string t, string s, int w, int h) {
-    using (var g = Graphics.FromHwnd(IntPtr.Zero)) Z = g.DpiX / 96f; var wa = Screen.PrimaryScreen.WorkingArea; Z = Math.Min(Z, Math.Min(wa.Width * .98f / w, wa.Height * .98f / h)); title = t; sub = s;
+    baseW = w; baseH = h; Z = Math.Min(Dpi * (Zoom > 0 ? Zoom : Usual), Hi(Screen.PrimaryScreen)); title = t; sub = s;
     Reload(Screen.PrimaryScreen); Text = L.T(t + (s == "" ? "" : ": " + s)); FormBorderStyle = FormBorderStyle.None; AutoScaleMode = AutoScaleMode.None; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(P(w), P(h)); BackColor = Color.FromArgb(20, 6, 30); ForeColor = Ui.Ink; KeyPreview = true; Font = new Font("Segoe UI", 15 * Z, GraphicsUnit.Pixel); SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
     var x = new GlassButton("", 1) { Glyph = true, AccessibleName = L.T("Закрыть"), TabStop = false }; Put(x, w - 50, 12, 36, 32); x.Click += (a, b) => Close(); if (h > 430) { var mi = new GlassButton("", 1) { Glyph = true, Min = true, AccessibleName = L.T("Свернуть"), TabStop = false }; Put(mi, w - 90, 12, 36, 32); mi.Click += (a, b) => WindowState = FormWindowState.Minimized; } KeyDown += (a, b) => { if (b.KeyCode == Keys.Escape) Close(); }; }
+  // Размер окна: всё внутри хранится в «обычных» единицах, а Z переводит их в точки экрана. Поэтому при растягивании окно растёт целиком, вместе с буквами
+  public static float Zoom = 1; // размер, который выбрал человек; 0: обычный
+  protected bool Grow; protected readonly int baseW, baseH; readonly Dictionary<Control, RectangleF> spots = new Dictionary<Control, RectangleF>(); static float dpi;
+  static float Dpi { get { if (dpi == 0) using (var g = Graphics.FromHwnd(IntPtr.Zero)) dpi = g.DpiX / 96f; return dpi; } }
+  // чуть больше прежнего, если экран позволяет
+  public static float Usual { get { var a = Screen.PrimaryScreen.WorkingArea; return Math.Max(1, Math.Min(1.15f, Math.Min(a.Width * .85f / 1080, a.Height * .85f / 660) / Dpi)); } }
+  float Hi(Screen c) { var a = c.WorkingArea; return Math.Min(a.Width * .98f / baseW, a.Height * .98f / baseH); } float Clamp(float z) { float hi = Hi(Screen.FromControl(this)); return Math.Max(Math.Min(.85f * Dpi, hi), Math.Min(hi, z)); }
+  protected virtual void Zoomed() { } protected virtual void ZoomDone() { }
+  protected override void OnControlRemoved(ControlEventArgs e) { spots.Remove(e.Control); base.OnControlRemoved(e); }
+  void Fit() { if (!Grow || WindowState != FormWindowState.Normal || ClientSize.Width < 100) return; float z = ClientSize.Width / (float)baseW; if (Math.Abs(z - Z) < .0001f && (back == null || back.Size == ClientSize)) return; float k = z / Z; Z = z; SuspendLayout(); foreach (var p in spots) { var r = p.Value; if (p.Key is TextBox) p.Key.Font = new Font(p.Key.Font.FontFamily, p.Key.Font.Size * k, GraphicsUnit.Pixel); p.Key.Bounds = new Rectangle(P(r.X), P(r.Y), P(r.Width), P(r.Height)); } Zoomed(); ResumeLayout(); if (src != null && IsHandleCreated) { Compose(); Update(); } }
+  protected override void OnResize(EventArgs e) { base.OnResize(e); Fit(); }
+  // новый размер вокруг середины окна, не вылезая за экран
+  public void SetZoom(float k) { float z = Clamp(k * Dpi); int w = (int)Math.Round(baseW * z), h = (int)Math.Round(baseH * z); var a = Screen.FromControl(this).WorkingArea; var r = new Rectangle(Left + (Width - w) / 2, Top + (Height - h) / 2, w, h); if (testTop < 0 && Desk.TestFile == null) { r.X = Math.Max(a.X, Math.Min(a.Right - w, r.X)); r.Y = Math.Max(a.Y, Math.Min(a.Bottom - h, r.Y)); } Bounds = r; Zoom = Z / Dpi; ZoomDone(); }
+  public void Bigger(int d) { SetZoom((float)Math.Round(Z / Dpi * 20) / 20 + d * .05f); }
+  [StructLayout(LayoutKind.Sequential)] public struct Box4 { public int L, T, R, B; }
+  // пока человек тянет край: держим пропорции, неподвижной остаётся противоположная сторона
+  public Box4 Keep(Box4 r, int edge) { float zw = (r.R - r.L) / (float)baseW, zh = (r.B - r.T) / (float)baseH, z = Clamp(edge < 3 ? zw : edge == 3 || edge == 6 ? zh : Math.Max(zw, zh)); int w = (int)Math.Round(baseW * z), h = (int)Math.Round(baseH * z); if (edge == 1 || edge == 4 || edge == 7) r.L = r.R - w; else r.R = r.L + w; if (edge == 3 || edge == 4 || edge == 5) r.T = r.B - h; else r.B = r.T + h; return r; }
+  // за что взялась мышка: край 7 точек, правый нижний угол 22
+  int Edge(Point p) { int w = ClientSize.Width, h = ClientSize.Height, e = P(7), c = P(22); if (p.X >= w - c && p.Y >= h - c) return 17; bool l = p.X < e, r = p.X >= w - e, t = p.Y < e, b = p.Y >= h - e; if (t) return p.X < c ? 13 : p.X >= w - c ? 14 : 12; if (b) return p.X < c ? 16 : 15; return l ? p.Y < c ? 13 : p.Y >= h - c ? 16 : 10 : r ? p.Y < c ? 14 : 11 : 0; }
   public int P(float v) { return (int)Math.Round(v * Z); }
-  public T Put<T>(T c, float x, float y, float w, float h) where T : Control { c.Bounds = new Rectangle(P(x), P(y), P(w), P(h)); Controls.Add(c); return c; }
+  public T Put<T>(T c, float x, float y, float w, float h) where T : Control { spots[c] = new RectangleF(x, y, w, h); c.Bounds = new Rectangle(P(x), P(y), P(w), P(h)); Controls.Add(c); return c; }
   protected void Say(string s, float x, float y, float w, float h, float px, bool bold = false, Color? c = null) { Texts.Add(new Txt { S = s, R = new RectangleF(x, y, w, h), Px = px, Bold = bold, C = c ?? (bold ? Ui.Ink : Ui.Ink2) }); }
   protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ClassStyle |= 0x20000; c.Style |= 0x20000 | 0x80000; return c; } }
   protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); int v = 2; DwmSetWindowAttribute(Handle, 33, ref v, 4); v = 0x7A2A8A; v = (Ui.Accent.B / 2 << 16) | (Ui.Accent.G / 2 << 8) | Ui.Accent.R / 2; DwmSetWindowAttribute(Handle, 34, ref v, 4); }
   protected override bool ShowWithoutActivation { get { return Desk.TestFile != null; } }
   public void Reload(Screen c) { scr = c.Bounds; if (src != null) src.Dispose(); if (small != null) small.Dispose(); src = Desk.Shot(scr); small = Desk.Small(src); light = Desk.Light(small); }
   protected override void OnLoad(EventArgs e) { if (Desk.TestFile == null) { Opacity = 0; fade.Tick += (a, b) => { Opacity = Math.Min(1, Opacity + .14); if (Opacity >= 1) fade.Stop(); }; fade.Start(); } base.OnLoad(e); Compose(); }
-  protected override void OnMove(EventArgs e) { base.OnMove(e); if (back == null || WindowState != FormWindowState.Normal) return; var c = Screen.FromControl(this); if (c.Bounds != scr) Reload(c); Compose(); }
+  protected override void OnMove(EventArgs e) { base.OnMove(e); if (back == null || WindowState != FormWindowState.Normal || Grow && back.Size != ClientSize) return; var c = Screen.FromControl(this); if (c.Bounds != scr) Reload(c); Compose(); }
   public static void Test(GlassForm f, string file, bool keep = false) { f.ShowInTaskbar = false; f.StartPosition = FormStartPosition.Manual; f.Location = new Point(900, -4000); f.Show(); f.Top = 400 - 4400; f.testTop = 400; f.Compose(); Application.DoEvents(); using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(0, 0, b.Width, b.Height)); b.Save(file); } } int testTop = -1;
   public void Compose() {
-    var b = back ?? new Bitmap(ClientSize.Width, ClientSize.Height, PixelFormat.Format32bppPArgb);
+    if (back != null && back.Size != ClientSize) { back.Dispose(); back = null; } var b = back ?? new Bitmap(ClientSize.Width, ClientSize.Height, PixelFormat.Format32bppPArgb);
     using (var g = Graphics.FromImage(b)) { var full = new Rectangle(0, 0, b.Width, b.Height); g.Clear(BackColor);
       int x = Math.Max(0, Math.Min(src.Width - b.Width, Left - scr.X)), y = Math.Max(0, Math.Min(src.Height - b.Height, (testTop >= 0 ? testTop : Top) - scr.Y)); float sx = (float)small.Width / src.Width, sy = (float)small.Height / src.Height; Func<RectangleF, RectangleF> at = r => new RectangleF((x + r.X * Z) * sx, (y + r.Y * Z) * sy, r.Width * Z * sx, r.Height * Z * sy);
       Ui.Hq(g); g.ScaleTransform(Z, Z); var all = new RectangleF(0, 0, b.Width / Z, b.Height / Z); g.InterpolationMode = InterpolationMode.HighQualityBicubic; using (var ia = new ImageAttributes()) { ia.SetWrapMode(WrapMode.TileFlipXY); g.DrawImage(small, new[] { new PointF(0, 0), new PointF(all.Width, 0), new PointF(0, all.Height) }, at(all), GraphicsUnit.Pixel, ia); }
@@ -65,10 +84,13 @@ class GlassForm : Form {
       float ih = HeadPx * 1.45f; using (var ic = new Icon(Icon, 48, 48)) using (var im = ic.ToBitmap()) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(im, 24, 34 - ih / 2, ih, ih); }
       float tx = 24 + ih + 12; TitleEnd = tx + Ui.Heavy(g, L.T(title).ToUpper(), HeadPx, Ui.Ink, new RectangleF(tx, 14, 420, 40)); if (sub != "") Ui.Text(g, sub, 16, false, Ui.Ink2, new RectangleF(TitleEnd + 14, 14, 300, 39), StringAlignment.Near, StringAlignment.Center);
       foreach (var r in Panels) Ui.Glass(g, r, 26, small, at(r), (int)(150 + 70 * light)); foreach (var r in Fields) { Ui.Fill(g, r, 18, FieldBg); Ui.Line(g, new RectangleF(r.X + .5f, r.Y + .5f, r.Width - 1, r.Height - 1), 18, Color.FromArgb(70, 255, 255, 255), 1); }
-      foreach (var t in Texts) Ui.Text(g, t.S, t.Px, t.Bold, t.C, t.R); Extra(g); }
+      foreach (var t in Texts) Ui.Text(g, t.S, t.Px, t.Bold, t.C, t.R); Extra(g);
+      if (Grow) using (var q = new Pen(Color.FromArgb(120, 255, 255, 255), 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round }) for (int i = 0; i < 3; i++) g.DrawLine(q, all.Width - 7 - i * 4.5f, all.Height - 5, all.Width - 5, all.Height - 7 - i * 4.5f); }
     back = b; Invalidate(true); }
   protected override void OnPaint(PaintEventArgs e) { if (back != null) e.Graphics.DrawImage(back, e.ClipRectangle, e.ClipRectangle, GraphicsUnit.Pixel); }
-  protected override void WndProc(ref Message m) { base.WndProc(ref m); if (m.Msg == 0x84 && (int)m.Result == 1) { var p = PointToClient(new Point((short)((long)m.LParam & 0xFFFF), (short)(((long)m.LParam >> 16) & 0xFFFF))); if (p.Y < P(62)) m.Result = (IntPtr)2; } }
+  protected override void WndProc(ref Message m) { base.WndProc(ref m); if (m.Msg == 0x84 && (int)m.Result == 1) { var p = PointToClient(new Point((short)((long)m.LParam & 0xFFFF), (short)(((long)m.LParam >> 16) & 0xFFFF))); int e = Grow ? Edge(p) : 0; if (e > 0) m.Result = (IntPtr)e; else if (p.Y < P(62)) m.Result = (IntPtr)2; }
+    if (!Grow) return; if (m.Msg == 0x214) { Marshal.StructureToPtr(Keep((Box4)Marshal.PtrToStructure(m.LParam, typeof(Box4)), (int)m.WParam), m.LParam, false); m.Result = (IntPtr)1; dragged = true; } else if (m.Msg == 0x232 && dragged) { dragged = false; Zoom = Z / Dpi; ZoomDone(); }
+    else if (m.Msg == 0xA3 && (int)m.WParam == 2) SetZoom(Math.Abs(Z / Dpi - Usual) > .01f ? Usual : 99); } bool dragged; // двойной щелчок по шапке: на весь экран и обратно
   protected override void Dispose(bool d) { base.Dispose(d); if (d) { if (back != null) back.Dispose(); if (src != null) src.Dispose(); if (small != null) small.Dispose(); fade.Dispose(); back = src = small = null; } }
 }
 
