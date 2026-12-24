@@ -412,7 +412,6 @@ Windows нужно место для обновлений. Лучше держа
 Блок можно перетащить мышкой|You can drag the block with the mouse|Puedes arrastrar el bloque con el ratón|Arraste o bloco com o mouse|Der Block lässt sich mit der Maus ziehen|Faites glisser le bloc à la souris
 Настройки|Settings|Ajustes|Ajustes|Einstellungen|Réglages
 Цвет|Color|Color|Cor|Farbe|Couleur
-Железо и советы|Hardware and advice|Hardware y consejos|Hardware e dicas|Hardware und Tipps|Matériel et conseils
 Драйверы|Drivers|Controladores|Drivers|Treiber|Pilotes
 Не хватает драйверов: {0}|Drivers missing: {0}|Faltan controladores: {0}|Drivers faltando: {0}|Fehlende Treiber: {0}|Pilotes manquants : {0}
 Не хватает драйверов: {0}. Покажу, что скачать|Drivers missing: {0}. I will show what to download|Faltan controladores: {0}. Te muestro qué descargar|Drivers faltando: {0}. Mostro o que baixar|Fehlende Treiber: {0}. Ich zeige, was zu laden ist|Pilotes manquants : {0}. Voici quoi télécharger
@@ -427,11 +426,6 @@ Windows нужно место для обновлений. Лучше держа
 Смотрю, что стоит в компьютере|Looking at what is inside the PC|Mirando qué hay en el PC|Olhando o que há no PC|Der PC wird angesehen|Examen des composants du PC
 Смотрю драйверы|Looking at the drivers|Mirando los controladores|Olhando os drivers|Treiber werden angesehen|Examen des pilotes
 Узнаю, какие драйверы стоят…|Finding out which drivers are installed…|Averiguando qué controladores hay…|Descobrindo quais drivers estão instalados…|Ermittle installierte Treiber…|Lecture des pilotes installés…
-Что не устраивает в компьютере?|What bothers you about the PC?|¿Qué no te gusta de tu PC?|O que incomoda no seu PC?|Was stört dich am PC?|Qu'est-ce qui vous gêne sur ce PC ?
-Всё устраивает|All fine|Todo bien|Tudo bem|Alles gut|Tout va bien
-Игры тормозят|Slow games|Juegos lentos|Jogos lentos|Spiele ruckeln|Jeux lents
-Программы тормозят|Slow programs|Programas lentos|Programas lentos|Programme langsam|Logiciels lents
-Шумит и греется|Loud and hot|Ruido y calor|Barulho e calor|Laut und heiß|Bruit et chaleur
 Детали|Parts|Componentes|Peças|Bauteile|Composants
 Список драйверов|Driver list|Lista de controladores|Lista de drivers|Treiberliste|Liste des pilotes
 Общий вывод|Overall verdict|Conclusión|Conclusão|Gesamturteil|Bilan
@@ -519,10 +513,6 @@ BIOS обновляют только по причине: новый проце�
 Дорогих покупок не нужно.|No expensive purchases needed.|No hacen falta compras caras.|Não são necessárias compras caras.|Teure Käufe sind nicht nötig.|Aucun achat coûteux nécessaire.
 Остальные детали менять не нужно.|The other parts can stay.|Los demás componentes pueden quedarse.|As outras peças podem ficar.|Die anderen Bauteile können bleiben.|Les autres composants peuvent rester.
 Меняй по одной детали и смотри, стало ли лучше.|Change one part at a time and see if it gets better.|Cambia un componente cada vez y mira si mejora.|Troque uma peça por vez e veja se melhora.|Tausche ein Bauteil nach dem anderen und schau, ob es hilft.|Changez un composant à la fois et voyez si ça va mieux.
-Отключи лишнее в автозагрузке.|Turn off extras in startup.|Desactiva lo que sobra en el inicio.|Desative o que sobra na inicialização.|Schalte Unnötiges im Autostart aus.|Désactivez le superflu au démarrage.
-Почисти пыль: из-за неё вентиляторы крутятся быстрее.|Clean out the dust: it makes the fans spin faster.|Limpia el polvo: hace que los ventiladores giren más rápido.|Limpe a poeira: ela faz as ventoinhas girarem mais rápido.|Entferne Staub: Er lässt die Lüfter schneller drehen.|Dépoussiérez : la poussière fait tourner les ventilateurs plus vite.
-Сделай вентиляторы тише: в BIOS или в программе от платы есть их настройка.|Make the fans quieter: the BIOS or the board's program has a setting for them.|Haz los ventiladores más silenciosos desde la BIOS o el programa de la placa.|Deixe as ventoinhas mais silenciosas pela BIOS ou pelo programa da placa.|Stelle die Lüfter leiser: im BIOS oder im Programm der Platine.|Rendez les ventilateurs plus discrets dans le BIOS ou le logiciel de la carte mère.
-Выбери тихий режим в программе от производителя ноутбука.|Choose the quiet mode in the laptop maker's program.|Elige el modo silencioso en el programa del fabricante del portátil.|Escolha o modo silencioso no programa do fabricante do notebook.|Wähle den leisen Modus im Programm des Laptop-Herstellers.|Choisissez le mode silencieux dans le logiciel du fabricant du portable.
 Данных пока мало: {0} работы, игр: {1}.|Little data so far: {0} of use, games: {1}.|Aún hay pocos datos: {0} de uso, juegos: {1}.|Ainda há poucos dados: {0} de uso, jogos: {1}.|Noch wenig Daten: {0} Betrieb, Spiele: {1}.|Peu de données : {0} d'utilisation, jeux : {1}.
 Для вывода нужно 10 часов работы или две разные игры на весь экран.|A verdict needs 10 hours of use or two different full-screen games.|Para concluir hacen falta 10 horas de uso o dos juegos distintos a pantalla completa.|Para concluir são precisas 10 horas de uso ou dois jogos diferentes em tela cheia.|Für ein Urteil braucht es 10 Stunden Betrieb oder zwei verschiedene Spiele im Vollbild.|Pour conclure, il faut 10 heures d'utilisation ou deux jeux différents en plein écran.
 Явных проблем не видно. Чтобы сказать точнее, программа ещё собирает данные.|No obvious problems. The program is still collecting data to be more precise.|No se ven problemas claros. El programa sigue reuniendo datos para afinar.|Nenhum problema evidente. O programa ainda coleta dados para ser mais preciso.|Keine klaren Probleme. Für ein genaueres Urteil sammelt das Programm noch Daten.|Aucun problème évident. Le programme collecte encore des données pour être plus précis.
@@ -712,3 +702,27 @@ Windows предлагает драйвер новее. Он лежит в Це�
 рывков нет|no stutters|sin tirones|sem travadas|keine Ruckler|aucune saccade
 рывков: {0}|stutters: {0}|tirones: {0}|travadas: {0}|Ruckler: {0}|saccades : {0}
 Считает полную задержку в играх|Measures full latency in games|Mide la latencia total en los juegos|Mede a latência total nos jogos|Misst die Gesamtlatenz in Spielen|Mesure la latence totale en jeu
+Что докупить|What to buy|Qué comprar|O que comprar|Was kaufen|Quoi acheter
+Докупить: {0}|Buy: {0}|Comprar: {0}|Comprar: {0}|Kaufen: {0}|À acheter : {0}
+Докупить: {0} и {1}|Buy: {0} and {1}|Comprar: {0} y {1}|Comprar: {0} e {1}|Kaufen: {0} und {1}|À acheter : {0} et {1}
+Пока докупать ничего не нужно|Nothing to buy for now|Por ahora no hace falta comprar nada|Por enquanto não precisa comprar nada|Vorerst nichts zu kaufen|Rien à acheter pour l'instant
+Докупать ничего не нужно|Nothing to buy|No hace falta comprar nada|Não precisa comprar nada|Nichts zu kaufen|Rien à acheter
+сетевой кабель|network cable|cable de red|cabo de rede|Netzwerkkabel|câble réseau
+термопаста|thermal paste|pasta térmica|pasta térmica|Wärmeleitpaste|pâte thermique
+Докупить сейчас|Buy now|Comprar ahora|Comprar agora|Jetzt kaufen|À acheter maintenant
+Ничего. Деталей хватает, деньги лучше оставить.|Nothing. The parts are enough, better keep the money.|Nada. Las piezas bastan, mejor guarda el dinero.|Nada. As peças bastam, melhor guardar o dinheiro.|Nichts. Die Teile reichen, spar dir das Geld.|Rien. Les pièces suffisent, gardez votre argent.
+Если захочешь быстрее|If you want it faster|Si quieres más velocidad|Se quiser mais velocidade|Wenn es schneller sein soll|Si vous voulez plus rapide
+Бесплатно, до покупок|Free, before buying|Gratis, antes de comprar|Grátis, antes de comprar|Kostenlos, vor dem Kauf|Gratuit, avant d'acheter
+Что подойдёт к твоему компьютеру|What fits your PC|Qué es compatible con tu PC|O que serve no seu PC|Was zu deinem PC passt|Ce qui va avec votre PC
+В ноутбуке обычно меняют только память и диск.|In a laptop, usually only memory and the drive can be replaced.|En un portátil normalmente solo se cambian la memoria y el disco.|No notebook, normalmente só se trocam a memória e o disco.|Beim Laptop lassen sich meist nur Speicher und Laufwerk tauschen.|Sur un portable, on ne change en général que la mémoire et le disque.
+Процессор: сокет {0}, новых для него уже не выпускают.|Processor: socket {0}, no new ones are made for it.|Procesador: socket {0}, ya no se fabrican nuevos.|Processador: soquete {0}, não se fabricam mais novos.|Prozessor: Sockel {0}, neue gibt es dafür nicht mehr.|Processeur : socket {0}, on n'en fabrique plus de nouveaux.
+Процессор: сокет {0}. Плату менять не надо, список подходящих есть на её сайте.|Processor: socket {0}. Keep the motherboard, its website lists what fits.|Procesador: socket {0}. No cambies la placa, su web muestra los compatibles.|Processador: soquete {0}. Não troque a placa, o site dela lista os compatíveis.|Prozessor: Sockel {0}. Das Mainboard bleibt, passende stehen auf dessen Website.|Processeur : socket {0}. Gardez la carte mère, son site liste les modèles compatibles.
+Память: {0} для ноутбука (SO-DIMM).|Memory: {0} for laptops (SO-DIMM).|Memoria: {0} para portátil (SO-DIMM).|Memória: {0} para notebook (SO-DIMM).|Speicher: {0} für Laptops (SO-DIMM).|Mémoire : {0} pour portable (SO-DIMM).
+Память: {0}, лучше комплект из двух планок.|Memory: {0}, preferably a kit of two sticks.|Memoria: {0}, mejor un kit de dos módulos.|Memória: {0}, melhor um kit de dois pentes.|Speicher: {0}, am besten ein Kit aus zwei Riegeln.|Mémoire : {0}, de préférence un kit de deux barrettes.
+Память: {0}, лучше такие же планки, как стоят.|Memory: {0}, preferably the same sticks as installed.|Memoria: {0}, mejor módulos iguales a los instalados.|Memória: {0}, melhor pentes iguais aos instalados.|Speicher: {0}, am besten die gleichen Riegel wie jetzt.|Mémoire : {0}, de préférence les mêmes barrettes.
+Диск: NVMe в разъём M.2, как сейчас.|Drive: NVMe in an M.2 slot, like now.|Disco: NVMe en ranura M.2, como ahora.|Disco: NVMe em slot M.2, como agora.|Laufwerk: NVMe im M.2-Steckplatz, wie jetzt.|Disque : NVMe en M.2, comme maintenant.
+Диск: SSD SATA. Для NVMe нужен разъём M.2 на плате.|Drive: SATA SSD. NVMe needs an M.2 slot on the motherboard.|Disco: SSD SATA. NVMe necesita una ranura M.2 en la placa.|Disco: SSD SATA. NVMe precisa de slot M.2 na placa.|Laufwerk: SATA-SSD. NVMe braucht einen M.2-Steckplatz.|Disque : SSD SATA. Le NVMe demande un port M.2.
+Видеокарта: сначала проверь мощность блока питания и место в корпусе.|Graphics card: first check the power supply and the space in the case.|Gráfica: comprueba antes la fuente y el espacio en la caja.|Placa de vídeo: antes confira a fonte e o espaço no gabinete.|Grafikkarte: prüfe zuerst Netzteil und Platz im Gehäuse.|Carte graphique : vérifiez d'abord l'alimentation et la place dans le boîtier.
+Точнее скажу после 10 часов работы или двух игр. Сейчас: {0}, игр: {1}.|I can say more after 10 hours of use or two games. Now: {0}, games: {1}.|Sabré más tras 10 horas de uso o dos juegos. Ahora: {0}, juegos: {1}.|Direi mais após 10 horas de uso ou dois jogos. Agora: {0}, jogos: {1}.|Genaueres nach 10 Stunden Nutzung oder zwei Spielen. Jetzt: {0}, Spiele: {1}.|Plus de précision après 10 heures ou deux jeux. Maintenant : {0}, jeux : {1}.
+Проще собрать новый компьютер|Easier to build a new PC|Es más fácil montar un PC nuevo|É mais fácil montar um PC novo|Besser einen neuen PC bauen|Mieux vaut monter un PC neuf
+Нужна видеокарта быстрее: в играх эта работает на пределе.|You need a faster graphics card: this one is at its limit in games.|Hace falta una gráfica más rápida: esta va al límite en los juegos.|É preciso uma placa de vídeo mais rápida: esta está no limite nos jogos.|Eine schnellere Grafikkarte: diese läuft in Spielen am Limit.|Il faut une carte graphique plus rapide : celle-ci est à sa limite en jeu.

@@ -12,7 +12,7 @@ The name is Russian for “don't boil”. NEKIPI shows your PC status right on t
 - **In-game overlay.** Frames per second and lows, frame time in milliseconds, graphics card, processor, memory and ping to the game server on top of your game. The detailed view adds a stutter graph, full latency and what holds the game back. It appears by itself when a game is full screen. You choose the readings, look, corner and size.
 - **Hotkeys that work in games.** Set your own key for nine commands: the overlay, the cards, the checkup and more. Any of them can be changed or cleared.
 - **PC checkup.** 12 checks: temperature, disk space and health, memory speed, screen refresh rate, drivers, Windows support, sudden shutdowns, hardware errors, protection and more.
-- **Hardware and advice.** What your PC lacks and what to do about it: free fixes first, purchases later. You can say what bothers you: games, programs or noise. The app names no models or prices.
+- **What to buy.** What your PC lacks: what to buy now, what to upgrade for more speed, what to fix for free and which parts fit. The app names no models or prices yet.
 - **Drivers.** Which ones are missing and where to get them, what is installed now and, at the press of a button, what newer ones Windows offers. The app installs nothing itself.
 - **Care.** Temporary file cleanup, startup switches, power plans.
 - **History.** Temperature and memory for an hour, a day and a week.
@@ -25,7 +25,7 @@ The name is Russian for “don't boil”. NEKIPI shows your PC status right on t
 
 ![Overlay](screens/en/overlay.png)
 ![Checkup](screens/en/check.png)
-![Hardware and advice](screens/en/advice.png)
+![What to buy](screens/en/advice.png)
 ![History](screens/en/history.png)
 
 Some data in the overlay, checkup, advice and history screenshots is sample data.
