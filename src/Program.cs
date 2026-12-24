@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 using System.Drawing.Imaging; using System.Drawing.Text; using System.IO; using System.Reflection; using System.Linq; using System.Runtime.InteropServices;
 using System.Text; using System.Threading; using System.Windows.Forms; using LibreHardwareMonitor.Hardware;
 
-[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("1.8.0.0")]
+[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("1.8.1.0")]
 
 static class N {
   public delegate bool EnumProc(IntPtr h, IntPtr l);
