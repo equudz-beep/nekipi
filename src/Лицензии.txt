@@ -1,6 +1,6 @@
 NEKIPI распространяется по лицензии GPL 3.0. Текст: https://www.gnu.org/licenses/gpl-3.0.html
 
-Вместе с программой идут чужие библиотеки без изменений.
+Вместе с программой идут чужие библиотеки и программа PresentMon без изменений.
 
 LibreHardwareMonitorLib 0.9.6: MPL 2.0, исходный код https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
 DiskInfoToolkit (Florian K.): MPL 2.0, исходный код https://github.com/Blacktempel/DiskInfoToolkit
@@ -9,6 +9,8 @@ BlackSharp.Core (Florian K.): MPL 2.0, исходный код https://github.co
 Текст MPL 2.0: https://www.mozilla.org/MPL/2.0/
 
 HidSharp, Copyright 2010-2025 James F. Bellinger: Apache License 2.0, текст ниже.
+
+PresentMon 2.6.1, Copyright (C) 2017-2024 Intel Corporation: MIT License, текст ниже. Исходный код https://github.com/GameTechDev/PresentMon
 
 System.* и Microsoft.Bcl.*, Copyright (c) .NET Foundation and Contributors: MIT License:
 

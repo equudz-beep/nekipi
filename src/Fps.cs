@@ -41,13 +41,14 @@ class Fps : IDisposable {
   void On(IntPtr r) {
     try { if (Marshal.ReadInt32(r, 12) != pid) return; ulong key; int a = Marshal.ReadInt32(r, 24); if (a == unchecked((int)0xCA11C036) || a == 0x783ACA0A) { var u = Marshal.ReadIntPtr(r, 96); int len = (ushort)Marshal.ReadInt16(r, 86); if (len < 12) return; if (a != 0x783ACA0A && (Marshal.ReadInt32(u, 8) & 1) != 0) return; key = (ulong)Marshal.ReadInt64(u); } // 1: пробный вывод без картинки
       else key = 1; long t = Marshal.ReadInt64(r, 16); lock (lk) { Queue<long> q; if (!hits.TryGetValue(key, out q)) { if (hits.Count > 32) hits.Clear(); hits[key] = q = new Queue<long>(); } q.Enqueue(t); while (q.Count > 0 && t - q.Peek() > 12 * freq) q.Dequeue(); } } catch { } }
+  public float[] Times = new float[0]; // длительность каждого кадра за последние 10 секунд, от старых к новым
   public float Ms; // сколько миллисекунд ушло на один кадр, в среднем за последнюю секунду
   // кадры за последнюю секунду и просадка: скорость, ниже которой был один кадр из ста за 10 секунд
   public bool Get(out int fps, out int low) {
     fps = low = 0; long now; QueryPerformanceCounter(out now); long[] a = null; lock (lk) { foreach (var k in hits.Keys.ToArray()) { var q = hits[k]; while (q.Count > 0 && now - q.Peek() > 12 * freq) q.Dequeue(); if (q.Count == 0) hits.Remove(k); } var own = hits.Where(p => p.Key != 1).ToArray(); var best = (own.Length > 0 ? own : hits.ToArray()).OrderByDescending(p => p.Value.Count).FirstOrDefault(); if (best.Value != null) a = best.Value.ToArray(); }
     if (a == null && !krnl && e.Working && now - since > 3 * freq) { krnl = true; e.Enable(Krnl, 4, 0x8000000, 184); } // Vulkan и OpenGL видны только здесь
     if (a == null || a.Length < 5 || now - a[a.Length - 1] > 3 * freq) return false; long end = a[a.Length - 1]; int n = 0, i = a.Length - 1; while (i > 0 && end - a[i - 1] <= freq) { i--; n++; } if (n < 2) return false; fps = (int)Math.Round(n * (double)freq / (end - a[i])); Ms = (float)(1000.0 * (end - a[i]) / freq / n);
-    var d = new List<long>(); for (int j = a.Length - 1; j > 0 && end - a[j - 1] <= 10 * freq; j--) d.Add(a[j] - a[j - 1]); if (d.Count >= 100) { d.Sort(); low = Math.Min(fps, (int)Math.Round((double)freq / d[(int)(d.Count * .99)])); } return true; }
+    var d = new List<long>(); for (int j = a.Length - 1; j > 0 && end - a[j - 1] <= 10 * freq; j--) d.Add(a[j] - a[j - 1]); Times = d.Select(z => (float)(1000.0 * z / freq)).Reverse().ToArray(); if (d.Count >= 100) { d.Sort(); low = Math.Min(fps, (int)Math.Round((double)freq / d[(int)(d.Count * .99)])); } return true; }
   public void Stop() { pid = 0; e.Stop(); lock (lk) hits.Clear(); }
   public void Dispose() { Stop(); }
 }

@@ -9,7 +9,7 @@ The name is Russian for “don't boil”. NEKIPI shows your PC status right on t
 ## Features
 
 - **Cards on your wallpaper.** Choose which cards to show, their place, size and color. The color can follow your wallpaper.
-- **In-game overlay.** Frames per second and lows, frame time in milliseconds, graphics card, processor, memory and ping to the game server on top of your game. It appears by itself when a game is full screen. You choose the readings, look, corner and size.
+- **In-game overlay.** Frames per second and lows, frame time in milliseconds, graphics card, processor, memory and ping to the game server on top of your game. The detailed view adds a stutter graph, full latency and what holds the game back. It appears by itself when a game is full screen. You choose the readings, look, corner and size.
 - **Hotkeys that work in games.** Set your own key for nine commands: the overlay, the cards, the checkup and more. Any of them can be changed or cleared.
 - **PC checkup.** 12 checks: temperature, disk space and health, memory speed, screen refresh rate, drivers, Windows support, sudden shutdowns, hardware errors, protection and more.
 - **Hardware and advice.** What your PC lacks and what to do about it: free fixes first, purchases later. You can say what bothers you: games, programs or noise. The app names no models or prices.
@@ -61,7 +61,7 @@ The code comments and the text ids are in Russian. All translations are in `src/
 
 ## Third-party components
 
-Sensors are read by [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) 0.9.6 (MPL 2.0). Details are in `src/Лицензии.txt`.
+Sensors are read by [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) 0.9.6 (MPL 2.0). Full latency in the detailed overlay comes from [PresentMon](https://github.com/GameTechDev/PresentMon) 2.6.1 by Intel (MIT), shipped unmodified as `PresentMon.exe`. Details are in `src/Лицензии.txt`.
 
 ## Feedback
 
