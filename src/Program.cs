@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 using System.Drawing.Imaging; using System.Drawing.Text; using System.IO; using System.Reflection; using System.Linq; using System.Runtime.InteropServices;
 using System.Text; using System.Threading; using System.Windows.Forms; using LibreHardwareMonitor.Hardware;
 
-[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("1.9.0.0")]
+[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
 
 static class N {
   public delegate bool EnumProc(IntPtr h, IntPtr l);
@@ -187,7 +187,7 @@ class App : ApplicationContext {
   void Build() { foreach (var w in walls) try { w.Dispose(); } catch { } walls.Clear(); lay = Lay(); if (off) return; foreach (var s in Screen.AllScreens) { var w = new Wall(s) { S = snap }; if (!w.Attach()) { w.Dispose(); continue; } walls.Add(w); } }
   static bool Hidden(Screen s) { var f = N.GetForegroundWindow(); if (f == IntPtr.Zero) return false; var b = new StringBuilder(64); N.GetClassName(f, b, 64); var c = b.ToString(); if (c == "Progman" || c == "WorkerW") return false; N.RECT r; if (!N.GetWindowRect(f, out r)) return false; var a = s.WorkingArea; return r.L <= a.Left && r.T <= a.Top && r.R >= a.Right && r.B >= a.Bottom; }
   void Tick() {
-    if (Program.ExitAsk.WaitOne(0)) { Quit(); return; } if (Program.OpenAsk.WaitOne(0)) OpenSettings(); try { Over(); } catch (Exception x) { Program.Log(x); } News();
+    if (Program.ExitAsk.WaitOne(0)) { Quit(); return; } if (Program.OpenAsk.WaitOne(0)) OpenSettings(); try { Over(); } catch (Exception x) { Program.Log(x); } News(); if (Overlay.Live) Share.Overlay(); Share.Beat(() => snap);
     var pg = played; if (pg != null) { played = null; if (sf != null) sf.GameDone(); if (Cfg.Report) Tip(8000, pg.Name + ": отчёт готов", "Процессор до " + Hist.D(pg.Cpu) + ", видеокарта до " + Hist.D(pg.Gpu) + ". " + Games.Say(pg), ToolTipIcon.None); }
     var sn = snap; if (sn != null) { if (sn.Hot && !wasHot && Cfg.Notify && (DateTime.Now - warned).TotalMinutes > 10) { warned = DateTime.Now; Tip(8000, "Перегрев", sn.Text, ToolTipIcon.Warning); } wasHot = sn.Hot; } if (wt % 3 == 0) Say(); if (off) { wt++; covered = sf == null; return; }
     bool lost = walls.Count == 0 || walls.Any(w => !N.IsWindow(w.Handle) || !N.IsWindow(w.Host));

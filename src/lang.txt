@@ -796,8 +796,8 @@ GPL 3.0, бесплатно|GPL 3.0, free|GPL 3.0, gratis|GPL 3.0, grátis|GPL 3
 Или выбери вопрос слева. Ответы лежат в самой программе, вопрос никуда не отправляется.|Or pick a question on the left. The answers are inside the app, your question is not sent anywhere.|O elige una pregunta a la izquierda. Las respuestas están en el programa, tu pregunta no se envía a ningún sitio.|Ou escolha uma pergunta à esquerda. As respostas estão no próprio programa, sua pergunta não é enviada.|Oder wähle links eine Frage. Die Antworten stecken im Programm, deine Frage wird nirgendwohin gesendet.|Ou choisis une question à gauche. Les réponses sont dans le programme, ta question n'est envoyée nulle part.
 Что видно сейчас|What I see now|Qué se ve ahora|O que aparece agora|Was jetzt zu sehen ist|Ce que je vois maintenant
 Проверка не нашла проблем.|The checkup found no problems.|La revisión no encontró problemas.|A verificação não encontrou problemas.|Die Prüfung hat keine Probleme gefunden.|Le diagnostic n'a trouvé aucun problème.
-Помощник отвечает на вопросы|Helper that answers questions|Ayudante que responde preguntas|Ajudante que responde perguntas|Helfer beantwortet Fragen|Un assistant répond aux questions
-Сообщить об ошибке одной кнопкой|Report a problem with one button|Informar de errores con un botón|Relatar problemas com um botão|Probleme per Knopfdruck melden|Signaler un problème en un clic
+Можно отметить, помог ли ответ|Mark whether an answer helped|Marca si la respuesta sirvió|Marque se a resposta ajudou|Markiere, ob eine Antwort half|Indique si la réponse a aidé
+Сводка автору, только с согласия|Summary for the author, only if you agree|Resumen al autor, solo si aceptas|Resumo ao autor, só com seu aceite|Übersicht an den Autor, nur mit Zustimmung|Résumé à l’auteur, avec ton accord
 Надёжнее запуск после включения|More reliable start after power-on|Arranque más fiable al encender|Início mais confiável ao ligar|Zuverlässigerer Start|Démarrage plus fiable
 Игра тормозит или мало кадров|Game is slow or low FPS|El juego va lento o con pocos FPS|Jogo travando ou com poucos FPS|Spiel ruckelt oder wenig FPS|Le jeu rame ou peu d'images
 Причину покажет оверлей прямо в игре.|The overlay shows the cause right in the game.|El overlay muestra la causa dentro del juego.|O overlay mostra a causa dentro do jogo.|Das Overlay zeigt die Ursache direkt im Spiel.|L'overlay montre la cause en plein jeu.
@@ -959,4 +959,32 @@ Windows или антивирус ругается на NEKIPI|Windows or antivi
 # --- размер окна
 Ctrl и + или −|Ctrl and + or −|Ctrl y + o −|Ctrl e + ou −|Strg und + oder −|Ctrl et + ou −
 Размер окна|Window size|Tamaño de ventana|Tamanho da janela|Fenstergröße|Taille de fenêtre
-Окно можно растянуть мышкой|Resize the window with the mouse|La ventana se agranda con el ratón|A janela aumenta com o mouse|Fenster per Maus vergrößern|Fenêtre redimensionnable à la souris
+Передумаешь, и всё удалится|Change your mind and it is deleted|Si cambias de idea, se borra todo|Se mudar de ideia, tudo é apagado|Anders entschieden? Alles wird gelöscht|Tu changes d’avis ? Tout est supprimé
+# --- сводка автору
+Делиться сводкой с автором|Share a summary with the author|Compartir un resumen con el autor|Compartilhar resumo com o autor|Übersicht mit dem Autor teilen|Partager un résumé avec l’auteur
+Раз в день, без имени, файлов и названий игр|Once a day, no name, files or game titles|Una vez al día, sin nombre, archivos ni juegos|Uma vez por dia, sem nome, arquivos nem jogos|Einmal täglich, ohne Name, Dateien und Spiele|Une fois par jour, sans nom, fichiers ni jeux
+Что уходит|What is sent|Qué se envía|O que é enviado|Was gesendet wird|Ce qui est envoyé
+Покажет, что именно увидит автор программы.|Shows exactly what the author will see.|Muestra qué verá exactamente el autor.|Mostra exatamente o que o autor verá.|Zeigt genau, was der Autor sieht.|Montre exactement ce que verra l’auteur.
+Поможешь сделать NEKIPI лучше?|Will you help improve NEKIPI?|¿Ayudas a mejorar NEKIPI?|Ajuda a melhorar o NEKIPI?|Hilfst du, NEKIPI zu verbessern?|Tu aides à améliorer NEKIPI ?
+Что уходит автору|What the author gets|Qué recibe el autor|O que o autor recebe|Was der Autor bekommt|Ce que reçoit l’auteur
+Можно раз в день отправлять автору короткую сводку:|Once a day a short summary can go to the author:|Una vez al día se puede enviar al autor un resumen:|Uma vez por dia, um resumo pode ir para o autor:|Einmal am Tag kann eine kurze Übersicht an den Autor gehen:|Une fois par jour, un court résumé peut aller à l’auteur :
+Раз в день, пока включено:|Once a day while this is on:|Una vez al día mientras esté activado:|Uma vez por dia enquanto ativado:|Einmal am Tag, solange aktiv:|Une fois par jour tant que c’est activé :
+Сейчас ничего. Если включить, раз в день уйдёт это:|Nothing now. If you turn it on, once a day:|Ahora nada. Si lo activas, una vez al día:|Agora nada. Se ativar, uma vez por dia:|Jetzt nichts. Wenn aktiviert, einmal am Tag:|Rien pour l’instant. Si activé, une fois par jour :
+Система: {0}|System: {0}|Sistema: {0}|Sistema: {0}|System: {0}|Système : {0}
+Компьютер: {0}|Computer: {0}|Ordenador: {0}|Computador: {0}|Computer: {0}|Ordinateur : {0}
+Был ли перегрев, хватает ли памяти и места|Overheating, low memory or low disk space: yes or no|Si hubo sobrecalentamiento o falta memoria o espacio|Se houve superaquecimento ou falta memória ou espaço|Ob es Überhitzung gab, ob Speicher und Platz reichen|Surchauffe, manque de mémoire ou d’espace : oui ou non
+Какие вкладки и кнопки NEKIPI ты открываешь|Which NEKIPI tabs and buttons you use|Qué pestañas y botones de NEKIPI usas|Quais abas e botões do NEKIPI você usa|Welche Reiter und Tasten von NEKIPI du nutzt|Quels onglets et boutons de NEKIPI tu utilises
+Какие ответы помощника помогли|Which helper answers helped|Qué respuestas del ayudante sirvieron|Quais respostas do ajudante ajudaram|Welche Antworten des Helfers geholfen haben|Quelles réponses de l’assistant ont aidé
+Случайный номер вместо имени|A random number instead of a name|Un número al azar en lugar del nombre|Um número aleatório em vez do nome|Eine Zufallsnummer statt des Namens|Un numéro aléatoire à la place du nom
+Не уйдёт никогда|Never sent|Nunca se envía|Nunca é enviado|Wird nie gesendet|Jamais envoyé
+Имя, почта, файлы, названия игр и программ, вопросы помощнику.|Name, email, files, game and app titles, helper questions.|Nombre, correo, archivos, juegos, programas y preguntas.|Nome, e-mail, arquivos, jogos, programas e perguntas.|Name, E-Mail, Dateien, Spiele, Programme, deine Fragen.|Nom, e-mail, fichiers, jeux, logiciels, tes questions.
+Передумать можно в любой момент: «Программа» → «Настройки». Тогда всё, что уже ушло, удалится.|You can change your mind any time in App → Settings. Everything already sent will then be deleted.|Puedes cambiar de idea en Programa → Ajustes. Entonces se borrará todo lo enviado.|Você pode mudar de ideia em Programa → Ajustes. Então tudo o que foi enviado será apagado.|Du kannst es jederzeit unter Programm → Einstellungen ändern. Alles Gesendete wird dann gelöscht.|Tu peux changer d’avis dans Logiciel → Réglages. Tout ce qui a été envoyé sera alors supprimé.
+Не делиться|Don’t share|No compartir|Não compartilhar|Nicht teilen|Ne pas partager
+Делиться|Share|Compartir|Compartilhar|Teilen|Partager
+Ответ помог?|Did it help?|¿Te sirvió?|Ajudou?|Geholfen?|Utile ?
+Помогло|It helped|Sirvió|Ajudou|Ja|Oui
+Не помогло|Didn’t help|No sirvió|Não ajudou|Nein|Non
+Спасибо, автор это учтёт.|Thanks, the author will use this.|Gracias, el autor lo tendrá en cuenta.|Obrigado, o autor vai considerar.|Danke, das hilft dem Autor.|Merci, l’auteur en tiendra compte.
+Жаль. Расскажи, что не так.|Sorry. Tell us what’s wrong.|Vaya. Cuenta qué falla.|Que pena. Conte o que houve.|Schade. Was stimmt nicht?|Dommage. Dis ce qui cloche.
+Написать|Write|Escribir|Escrever|Schreiben|Écrire
+пинг, версия, сводка, тест скорости, драйверы|ping, version, summary, speed test, drivers|ping, versión, resumen, velocidad, drivers|ping, versão, resumo, velocidade, drivers|Ping, Version, Übersicht, Tempotest, Treiber|ping, version, résumé, vitesse, pilotes
