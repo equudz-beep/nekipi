@@ -1,0 +1,5 @@
+LiveWallpaper-Setup.exe
+*.zip
+bin/
+obj/
+.vs/

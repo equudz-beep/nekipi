@@ -1,0 +1,70 @@
+# NEKIPI
+
+English | [Русский](README.ru.md)
+
+The name is Russian for “don't boil”. NEKIPI shows your PC status right on the Windows desktop: temperature, load, memory, disk and internet with a simple verdict (good, fair or bad) and advice on what to do.
+
+![Status](screens/en/status.png)
+
+## Features
+
+- **Cards on your wallpaper.** Choose which cards to show, their place, size and color. The color can follow your wallpaper.
+- **PC checkup.** 12 checks: temperature, disk space and health, memory speed, screen refresh rate, drivers, Windows support, sudden shutdowns, hardware errors, protection and more.
+- **Hardware and advice.** What your PC lacks and what to do about it: free fixes first, purchases later. You can say what bothers you: games, programs or noise. The app names no models or prices.
+- **Drivers.** Which ones are missing and where to get them, what is installed now and, at the press of a button, what newer ones Windows offers. The app installs nothing itself.
+- **Care.** Temporary file cleanup, startup switches, power plans.
+- **History.** Temperature and memory for an hour, a day and a week.
+- **Reports after games.** How hot the processor and graphics card got and whether memory was enough.
+- **Headroom before overheating.** See how many degrees the processor and graphics card have left.
+- **Hints.** Hover over a reading and the bottom of the window explains it in plain words.
+- **One-click report.** All checks and the parts list as text, handy to send to a friend or a technician.
+- **Internet speed test.** One button: download, upload and what it is enough for.
+- **Six languages.** English, Spanish, Portuguese, German, French and Russian. The language comes from Windows, and you can change it on the App page.
+
+![Checkup](screens/en/check.png)
+![Hardware and advice](screens/en/advice.png)
+![History](screens/en/history.png)
+
+Some data in the checkup, advice and history screenshots is sample data.
+
+## Install
+
+1. Download `Nekipi-Setup.exe` from Releases.
+2. Run it and press Install.
+3. To see the processor temperature, install the free [PawnIO](https://pawnio.eu/) driver. The installer tells you if it is missing.
+
+Requires 64-bit Windows 10 or 11. The app is not signed yet, so Windows may show a SmartScreen warning.
+
+So far it has been tested on one PC with an AMD processor and graphics card. If you have Intel or NVIDIA, please tell us in Issues whether everything shows correctly.
+
+## What the app changes on your PC
+
+- It deletes and changes nothing by itself, only when you press a button.
+- Cleanup takes only temporary files older than three days and error reports. The Recycle Bin is off by default.
+- Startup items are turned off the same way Task Manager does it, and can be turned back on.
+- Administrator rights are needed for the processor sensor.
+- The app only goes online to ping 8.8.8.8 or 77.88.8.8. The speed test runs only when you press its button: it uses Selectel, OVH and Cloudflare servers and up to 450 MB of traffic. Newer drivers are searched for by Windows Update itself, also only when you press a button. The app itself never sends your PC data anywhere.
+
+## Build
+
+You need Windows and Visual Studio or Build Tools with the C# compiler.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File src\build.ps1
+```
+
+The code comments and the text ids are in Russian. All translations are in `src/lang.txt`, one line per text.
+
+## Third-party components
+
+Sensors are read by [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) 0.9.6 (MPL 2.0). Details are in `src/Лицензии.txt`.
+
+## Feedback
+
+Found a bug or have an idea? Open an issue. Include your Windows version, processor and graphics card: the Copy report button in the Checkup section gives you all of it.
+
+Native speakers have not reviewed the translations yet. If something sounds wrong, fix the line in `src/lang.txt` or open an issue.
+
+## License
+
+[GPL 3.0](LICENSE). The app is free to use, and you can read and change the code. If you distribute a modified version, you must publish its code too. Provided as is, without warranty.
