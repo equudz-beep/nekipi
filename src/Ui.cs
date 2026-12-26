@@ -194,7 +194,7 @@ class Tab : GlassControl {
     if (sel) Ui.Hot(g, r, kind == 2 ? 18 : 12, Hot, Down); else if (kind == 2 || Hot) using (var p = Ui.Skew(r, kind == 2 ? 18 : 12)) using (var b = new SolidBrush(Color.FromArgb(!Enabled ? 12 : Hot ? 50 : 27, 255, 255, 255))) g.FillPath(b, p);
     if (kind == 2 && Glyph != null) using (var p = Ui.Skew(r, 18)) { var st = g.Save(); g.SetClip(p, CombineMode.Intersect); Ui.Glyph(g, Glyph, 66, Color.FromArgb(sel ? 46 : 30, sel ? ink : Color.White), new RectangleF(w - 92, -10, 80, h + 24)); g.Restore(st); }
     if (Ring) using (var p = Ui.Skew(r, kind == 2 ? 18 : 12)) using (var q = new Pen(Ui.Ink, 1.6f)) g.DrawPath(q, p);
-    if (kind == 2) Ui.Heavy(g, Text, 20, Enabled ? sel ? ink : Ui.Ink : Color.FromArgb(110, Ui.Ink2), new RectangleF(24, 0, w - 48, h)); else Ui.Heavy(g, L.T(Text).ToUpper(), 17, ink, new RectangleF(12, 0, w - 24, h), 1); }
+    if (kind == 2) Ui.Heavy(g, Text, 20, Enabled ? sel ? ink : Ui.Ink : sel ? Color.FromArgb(200, ink) : Color.FromArgb(165, Ui.Ink2), new RectangleF(24, 0, w - 48, h)); else Ui.Heavy(g, L.T(Text).ToUpper(), 17, ink, new RectangleF(12, 0, w - 24, h), 1); }
 }
 
 // Область с живыми данными: перерисовывается сама, без остального окна

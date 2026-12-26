@@ -21,7 +21,7 @@ static class Share {
   public static void Overlay() { if (!On || ov) return; lock (lk) { Load(); if (id == null) return; ov = true; Save(); } }
 
   // что было с компьютером за сутки: только да или нет
-  static List<string> Trouble(Pc p) { var l = new List<string>(); var h = Hist.Last(1440); float? c = h.Max(z => z.V[0]), g = h.Max(z => z.V[1]), m = h.Max(z => z.V[2]); if (c >= Sensors.CpuHot) l.Add("cpu"); if (g >= Sensors.GpuHot) l.Add("gpu"); if (m >= 92) l.Add("ram"); if (p.Free < 10) l.Add("disk"); return l; }
+  static List<string> Trouble(Pc p) { var l = new List<string>(); var h = Hist.Last(1440); float? c = h.Max(z => z.V[0]), g = h.Max(z => z.V[1]), m = h.Max(z => z.V[2]); if (c >= Sensors.CpuHot) l.Add("cpu"); if (g >= Sensors.GpuHot) l.Add("gpu"); if (p.Full(m)) l.Add("ram"); if (p.Free < 10) l.Add("disk"); return l; }
   static bool Temp(Snap s) { var c = s == null ? null : s.Parts.FirstOrDefault(z => z.Key == "cpu"); return c != null && c.Temp.HasValue; }
   static string Cut(string s) { s = (s ?? "").Trim(); return s.Length > 70 ? s.Substring(0, 70) : s; }
   public static string Json(Pc p, Snap s) { lock (lk) { Load(); var o = new Dictionary<string, object> { { "id", id }, { "n", n + 1 }, { "v", SettingsForm.Ver }, { "lang", L.Code }, { "win", Cut(p.Win) }, { "build", p.Build }, { "cpu", Cut(p.Cpu) }, { "gpu", Cut(p.Gpu) }, { "ram", p.RamGb }, { "laptop", p.Laptop }, { "w", p.W }, { "h", p.H }, { "hz", p.Hz }, { "temp", Temp(s) }, { "bad", Trouble(p) }, { "ov", ov } }; foreach (var k in Kinds) o[k] = use[k]; return js.Serialize(o); } }
@@ -42,7 +42,7 @@ static class Share {
 // Вопрос о согласии. Кнопки равны, без согласия ничего не уходит, закрытие окна значит «нет».
 class ShareAsk : GlassForm {
   public ShareAsk(Pc p, bool ask) : base(L.App, "", 620, 480) {
-    BarY = 412; Panels.Add(new RectangleF(20, 62, 580, 334)); Say(ask ? "Поможешь сделать NEKIPI лучше?" : "Что уходит автору", 42, 76, 536, 30, 21, true); Say(ask ? "Можно раз в день отправлять автору короткую сводку:" : Cfg.Share == 1 ? "Раз в день, пока включено:" : "Сейчас ничего. Если включить, раз в день уйдёт это:", 42, 108, 536, 24, 15.5f);
+    BarY = 412; Panels.Add(new RectangleF(20, 62, 580, 334)); Say(ask ? "Поможешь сделать NEKIPI лучше?" : "Что отправляется автору", 42, 76, 536, 30, 21, true); Say(ask ? "Можно раз в день отправлять автору короткую сводку:" : Cfg.Share == 1 ? "Раз в день, пока включено:" : "Сейчас ничего. Если включить, раз в день уйдёт это:", 42, 108, 536, 24, 15.5f);
     var l = Share.Lines(p); for (int i = 0; i < l.Count; i++) { Say("•", 42, 138 + i * 26, 16, 24, 16, true, Ui.Accent); Say(l[i], 58, 138 + i * 26, 524, 24, 15.5f, false, Ui.Ink); }
     Say("Не уйдёт никогда", 42, 304, 536, 24, 15.5f, true, Ui.Accent); Say("Имя, почта, файлы, названия игр и программ, вопросы помощнику.", 42, 327, 536, 22, 15.5f, false, Ui.Ink); Say("Передумать можно в любой момент: «Программа» → «Настройки». Тогда всё, что уже ушло, удалится.", 42, 350, 536, 42, 14);
     if (!ask) { var k = Put(new GlassButton("Понятно", 0), 440, 426, 160, 40); k.Click += (s, e) => Close(); AcceptButton = k; ActiveControl = k; return; }

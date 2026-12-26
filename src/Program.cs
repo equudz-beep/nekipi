@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 using System.Drawing.Imaging; using System.Drawing.Text; using System.IO; using System.Reflection; using System.Linq; using System.Runtime.InteropServices;
 using System.Text; using System.Threading; using System.Windows.Forms; using LibreHardwareMonitor.Hardware;
 
-[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
+[assembly: System.Reflection.AssemblyTitle(L.App)] [assembly: System.Reflection.AssemblyProduct(L.App)] [assembly: System.Reflection.AssemblyVersion("2.1.0.0")]
 
 static class N {
   public delegate bool EnumProc(IntPtr h, IntPtr l);
@@ -30,7 +30,7 @@ class Part {
   public string Key, Title, Model = ""; public float? Up; public float? Temp, Load; public string Detail = "", Detail2 = "";
   public Lv Level = Lv.None; public string Advice = ""; public List<Pt> Hist = new List<Pt>(); public bool HistIsTemp = true;
   public Part Copy() { var p = (Part)MemberwiseClone(); var c = DateTime.Now.AddMinutes(-10); p.Hist = Hist.Where(x => x.T >= c).ToList(); var mx = Key == "net" ? p.Hist : Hist; p.Max = mx.Count > 0 ? mx.Max(x => x.V) : (float?)null; return p; }
-  public Lv Main = Lv.None; public float? Used; // Main: оценка только главного числа; Used: сколько диска занято, %
+  public Lv Main = Lv.None; public float Gb; public float? Used; // Main: оценка только главного числа; Used: сколько диска занято, %
   public float? Core; public float? Max, Fill; // Fill: занятость видеопамяти или износ диска, %
 }
 class Snap { public Part[] Parts; public Row[] TopCpu, TopRam; public bool Hot; public Lv Level; public string Head, Text; }
@@ -66,7 +66,12 @@ class Sensors {
   static Lv Worst(params Lv[] a) { var x = a.Where(l => l != Lv.None).ToArray(); return x.Length == 0 ? Lv.None : x.Max(); }
   static void Add(Part p, float? v) { var n = DateTime.Now; if (v.HasValue) p.Hist.Add(new Pt { T = n, V = v.Value }); p.Hist.RemoveAll(x => (n - x.T).TotalMinutes > 60); }
   static string F(float? v, string f, string u) { return v.HasValue ? v.Value.ToString(f) + u : "нет данных"; }
-  public const float CpuHot = 88, GpuHot = 85; // отсюда начинается перегрев
+  public static float CpuHot = 88; public const float GpuHot = 85; // отсюда начинается перегрев
+  // Ryzen 7000 и 9000 без X3D сами держатся у 95°, новые Core и процессоры ноутбуков у 100°: для них это обычная работа
+  public static float Limit(string cpu) { cpu = cpu ?? ""; if (System.Text.RegularExpressions.Regex.IsMatch(cpu, @"X3D")) return 88; return System.Text.RegularExpressions.Regex.IsMatch(cpu, @"Ryzen \d (PRO )?[79]\d{3}|Ryzen AI|\d{4,5}(H|HK|HX|HS|U|P)\b|\d{3}(H|HX|U|V)\b|1[1-4]\d{2}G\d|Ultra \d|i[3579]-1[234]\d{3}") ? 97 : 88; }
+  // памяти правда мало: занято от 92% и свободно меньше 3 ГБ. На 64 ГБ те же 92% ничего плохого не значат. gb = 0: объём неизвестен
+  public static bool RamFull(float? used, float gb) { return used >= 92 && (gb <= 0 || gb * (100 - used.Value) / 100 < 3); }
+  static float? RamLoad(float? used, float? free) { return used >= 80 && free >= 6 ? 77 : used >= 90 && free >= 3 ? 89 : used; }
   // показываем диск, на котором стоит Windows, а не первый попавшийся
   IHardware disk; IHardware Disk() { if (disk != null) return disk; var l = pc.Hardware.Where(h => h.HardwareType == HardwareType.Storage).ToArray(); if (l.Length < 2) return l.FirstOrDefault(); int n = Doctor.WinDisk(); foreach (var h in l) try { dynamic q = h.GetType().GetProperty("Storage").GetValue(h, null); if ((int)q.DriveNumber == n) return disk = h; } catch (Exception e) { Program.Log(e); } return disk = l[0]; }
   public Snap Read() {
@@ -74,19 +79,20 @@ class Sensors {
     bool slow = (DateTime.Now - slowAt).TotalSeconds >= 5; if (slow) slowAt = DateTime.Now;
     foreach (var h in pc.Hardware) try { if (slow || h.HardwareType != HardwareType.Storage && !(h.HardwareType == HardwareType.Memory && h.Name != "Total Memory")) h.Update(); } catch { }
     var c = pc.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Cpu);
-    var g = pc.Hardware.Where(h => h.HardwareType == HardwareType.GpuAmd || h.HardwareType == HardwareType.GpuNvidia).OrderByDescending(h => Get(h, SensorType.SmallData, "GPU Memory Total") ?? 0).FirstOrDefault();
+    var g = pc.Hardware.Where(h => h.HardwareType == HardwareType.GpuAmd || h.HardwareType == HardwareType.GpuNvidia || h.HardwareType == HardwareType.GpuIntel).OrderByDescending(h => Get(h, SensorType.SmallData, "GPU Memory Total") ?? 0).FirstOrDefault();
     var m = pc.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Memory && h.Name == "Total Memory");
     var d = Disk();
 
-    cpu.Model = c == null ? "" : c.Name.Replace("AMD ", ""); cpu.Temp = Get(c, SensorType.Temperature, "Core (Tctl/Tdie)", "CPU Package"); if (cpu.Temp <= 0) cpu.Temp = null; 
+    cpu.Model = c == null ? "" : c.Name.Replace("AMD ", ""); CpuHot = Limit(cpu.Model); cpu.Temp = Get(c, SensorType.Temperature, "Core (Tctl/Tdie)", "CPU Package"); if (cpu.Temp <= 0) cpu.Temp = null; 
     cpu.Load = Get(c, SensorType.Load, "CPU Total"); cpu.Core = Get(c, SensorType.Load, "CPU Core Max"); Add(cpu, cpu.Temp);
     var clk = c == null ? null : c.Sensors.Where(s => s.SensorType == SensorType.Clock && s.Name.StartsWith("Core #") && !s.Name.Contains("Eff")).Max(s => s.Value);
     cpu.Detail = "Частота: " + F(clk / 1000, "0.0", " ГГц"); var pw = Get(c, SensorType.Power, "Package"); if (pw <= 0) pw = null; cpu.Detail2 = "Расход: " + F(pw, "0", " Вт");
-    var ct = Judge("ct", Avg("ct", cpu.Temp, 10), 78, CpuHot); var cl = Avg("cl", cpu.Load, 30) >= 90;
+    var ct = Judge("ct", Avg("ct", cpu.Temp, 10), CpuHot - 10, CpuHot); var cl = Avg("cl", cpu.Load, 30) >= 90;
 
-    gpu.Model = g == null ? "" : g.Name.Replace("AMD Radeon ", ""); gpu.Temp = Get(g, SensorType.Temperature, "GPU Core"); gpu.Load = Get(g, SensorType.Load, "GPU Core"); Add(gpu, gpu.Temp);
+    gpu.Model = g == null ? "" : g.Name.Replace("AMD Radeon ", ""); gpu.Temp = Get(g, SensorType.Temperature, "GPU Core"); gpu.Load = Get(g, SensorType.Load, "GPU Core"); bool intel = g != null && g.HardwareType == HardwareType.GpuIntel;
+    if (intel) { gpu.Model = gpu.Model.Replace("Intel(R) ", "").Replace("(R)", "").Replace("(TM)", ""); if (!gpu.Temp.HasValue) gpu.Temp = g.Sensors.Where(q => q.SensorType == SensorType.Temperature && !q.Name.Contains("Memory") && q.Value > 0).Max(q => q.Value); if (!gpu.Load.HasValue) gpu.Load = g.Sensors.Where(q => q.SensorType == SensorType.Load && !q.Name.Contains("Memory")).Max(q => q.Value); } Add(gpu, gpu.Temp);
     float? vu = Get(g, SensorType.SmallData, "GPU Memory Used"), vt = Get(g, SensorType.SmallData, "GPU Memory Total"), fan = Get(g, SensorType.Fan, "GPU Fan"), hs = Get(g, SensorType.Temperature, "GPU Hot Spot"), gm = Get(g, SensorType.Temperature, "GPU Memory");
-    gpu.Detail = "Видеопамять " + F(vu / 1024, "0.0", "") + " из " + F(vt / 1024, "0", " ГБ"); gpu.Detail2 = fan == 0 ? "Вентиляторы стоят" : "Вентиляторы " + F(fan, "0", " об/мин");
+    gpu.Detail = "Видеопамять " + F(vu / 1024, "0.0", "") + " из " + F(vt / 1024, "0", " ГБ"); if (intel && !vt.HasValue) gpu.Detail = "Видеопамять берётся из обычной"; gpu.Detail2 = intel && !fan.HasValue ? "" : fan == 0 ? "Вентиляторы стоят" : "Вентиляторы " + F(fan, "0", " об/мин");
     var gt = Worst(Judge("gt", Avg("gt", gpu.Temp, 10), 75, GpuHot), Judge("hs", Avg("hs", hs, 10), 92, 102), Judge("gm", Avg("gm", gm, 10), 94, 102));
     gpu.Fill = vt > 0 ? 100 * vu / vt : null; var vf = vt > 0 && Avg("vu", vu, 10) / vt >= 0.95f;
 
@@ -94,14 +100,14 @@ class Sensors {
     ram.Model = Ddr(); ram.Detail = "Занято " + F(used, "0.0", "") + " из " + F(used + free, "0", " ГБ"); 
     ram.Temp = pc.Hardware.Where(h => h.HardwareType == HardwareType.Memory).SelectMany(h => h.Sensors).Where(q => q.SensorType == SensorType.Temperature && q.Name.StartsWith("DIMM") && q.Value > 0).Max(q => q.Value);
     ram.Detail2 = "Температура " + F(ram.Temp, "0", "°"); var rt = Judge("rt", Avg("rt", ram.Temp, 10), 60, 75);
-    var rl = Judge("rl", Avg("rl", ram.Load, 10), 80, 92);
+    ram.Gb = used + free ?? 0; var rl = Judge("rl", Avg("rl", RamLoad(ram.Load, free), 10), 80, 92);
 
     ssd.Model = d == null ? "" : d.Name.StartsWith("KINGSTON SKC3000") ? "Kingston KC3000" : d.Name; ssd.Temp = Get(d, SensorType.Temperature, "Temperature", "Temperature 1", "Composite Temperature"); ssd.Load = Get(d, SensorType.Load, "Total Activity"); Add(ssd, ssd.Temp);
     double fr = 100; try { var di = new DriveInfo(Environment.SystemDirectory.Substring(0, 1)); fr = 100.0 * di.AvailableFreeSpace / di.TotalSize; ssd.Used = (float)(100 - fr); ssd.Detail = "Свободно " + (di.AvailableFreeSpace / 1073741824.0).ToString("0") + " из " + (di.TotalSize / 1073741824.0).ToString("0") + " ГБ"; } catch { }
     var wear = Get(d, SensorType.Level, "Percentage Used"); ssd.Fill = wear; ssd.Detail2 = "Износ " + F(wear, "0", "%");
     var dt = Judge("dt", Avg("dt", ssd.Temp, 10), 62, 72); var df = fr < 7 ? Lv.Bad : fr < 15 ? Lv.Mid : Lv.Good; var dw = wear >= 90 ? Lv.Bad : wear >= 80 ? Lv.Mid : Lv.Good;
 
-    if (cl || rl >= Lv.Mid && rl != Lv.None || Cfg.Show["top"] || SettingsForm.Live) try { procs.Sample(); } catch (Exception e) { Program.Log(e); }
+    if (cl || rl >= Lv.Mid && rl != Lv.None || Cfg.Show["top"] || SettingsForm.Live || Overlay.Spy) try { procs.Sample(); } catch (Exception e) { Program.Log(e); }
     string topCpu = procs.Cpu.Length > 0 ? procs.Cpu[0].Name : null, topRam = procs.Ram.Length > 0 ? procs.Ram[0].Name : null; string who = topCpu == null ? "" : " Больше всего грузит " + topCpu + ".", eats = topRam == null ? "" : " Больше всего: " + topRam + ".";
     cpu.Main = ct; gpu.Main = gt; ram.Main = rl; ssd.Main = dt; cpu.Level = Worst(ct, cl ? Lv.Mid : ct); cpu.Advice = ct == Lv.Bad ? "Процессор перегрет. Закрой тяжёлые программы и проверь кулер." : cl ? "Процессор загружен полностью." + who : ct == Lv.Mid ? "Процессор тёплый, под нагрузкой это допустимо." : "";
     gpu.Level = Worst(gt, vf ? Lv.Mid : gt); gpu.Advice = gt == Lv.Bad ? "Видеокарта перегрета. Снизь графику в игре или прибавь обороты вентиляторов." : vf ? "Видеопамять почти заполнена. Снизь качество текстур." : gt == Lv.Mid ? "Видеокарта тёплая, под нагрузкой это допустимо." : "";
@@ -120,7 +126,7 @@ class Sensors {
   }
   public static Snap Sum(Part[] ps) {
     var l = Worst(ps.Select(p => p.Level).ToArray()); var t = ps.Where(p => p.Advice != "").OrderByDescending(p => p.Level == Lv.None ? -1 : (int)p.Level).Select(p => p.Advice).Take(2).ToArray();
-    return new Snap { Parts = ps, Level = l, Head = l == Lv.Good ? "Всё хорошо" : l == Lv.Mid ? "Нормально" : l == Lv.Bad ? "Плохо" : "Нет данных", Text = t.Length > 0 ? string.Join("\n", t) : l == Lv.None ? "Датчики пока не отвечают, подожди немного." : "Компьютер не перегревается, запас есть. Делать ничего не нужно." }; }
+    return new Snap { Parts = ps, Level = l, Head = l == Lv.Good ? "Всё хорошо" : l == Lv.Mid ? "Обрати внимание" : l == Lv.Bad ? "Плохо" : "Нет данных", Text = t.Length > 0 ? string.Join("\n", t) : l == Lv.None ? "Датчики пока не отвечают, подожди немного." : "Компьютер не перегревается, запас есть. Делать ничего не нужно." }; }
 }
 
 // Окно только под панели: лежит между обоями и значками, сами обои не меняет.
@@ -158,7 +164,7 @@ class App : ApplicationContext {
   readonly List<Wall> walls = new List<Wall>(); readonly System.Windows.Forms.Timer tm = new System.Windows.Forms.Timer { Interval = 1000 }; readonly NotifyIcon tray;
   volatile Snap snap; volatile bool covered, stop; string wp = Desk.Stamp(); int wt; string lay; int bad;
   public App() {
-    menu.Items.Add("", null, (s, e) => OpenSettings()); menu.Items.Add("", null, (s, e) => { OpenSettings(); sf.Show("Проверка", "Проверка ПК"); }); menu.Items.Add("", null, (s, e) => Hide(!off)); menu.Items.Add("", null, (s, e) => Quit()); tray = new NotifyIcon { Icon = Program.Ico, ContextMenuStrip = menu, Visible = true }; Names(); tray.DoubleClick += (s, e) => OpenSettings(); tray.BalloonTipClicked += (s, e) => { if (!aboutTip) return; OpenSettings(); sf.Show("Программа", "О программе"); }; var mine = Upd.Mine.ToString(); if (Cfg.Ver != "" && Cfg.Ver != mine) hello = true; if (Cfg.Ver != mine) { Cfg.Ver = mine; Cfg.Save(); }
+    menu.Items.Add("", null, (s, e) => OpenSettings()); menu.Items.Add("", null, (s, e) => { OpenSettings(); sf.Show("Проверка", "Проверка ПК"); }); menu.Items.Add("", null, (s, e) => Hide(!off)); menu.Items.Add("", null, (s, e) => Quit()); tray = new NotifyIcon { Icon = Program.Ico, ContextMenuStrip = menu, Visible = true }; Names(); tray.DoubleClick += (s, e) => OpenSettings(); tray.BalloonTipClicked += (s, e) => { if (goTip == null) return; OpenSettings(); var q = goTip.Split('/'); sf.Show(q[0], q[1]); }; var mine = Upd.Mine.ToString(); if (Cfg.Ver != "" && Cfg.Ver != mine) hello = true; if (Cfg.Ver != mine) { Cfg.Ver = mine; Cfg.Save(); }
     Games.Done = g => played = g; Fps.Kill(); GamePing.Kill(); Lag.Kill(); over = new Overlay(); keys = new Hot { Press = i => { if (i == Hot.Open) OpenSettings(); else if (i == Hot.Cards) Hide(!off); else if (i > Hot.Cards) { OpenSettings(); if (i == Hot.Check) sf.Show("Проверка", "Проверка ПК"); else sf.Show("Состояние", i == Hot.Who ? "Что грузит ПК" : "Скорость"); } else { over.Press(i); Over(); if (sf != null) sf.OverChanged(); } } }; Over(); new Thread(Loop) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start(); Build(); tm.Tick += (s, e) => { try { Tick(); } catch (Exception x) { Program.Log(x); } }; tm.Start(); }
   readonly ContextMenuStrip menu = new ContextMenuStrip { Renderer = new DarkMenu(), Font = new Font("Segoe UI", 10f) };
   void Names() { menu.Items[0].Text = L.T("Открыть"); menu.Items[1].Text = L.T("Проверить компьютер"); menu.Items[2].Text = L.T(off ? "Показать карточки" : "Спрятать карточки"); menu.Items[3].Text = L.T("Закрыть программу"); Say(); }
@@ -169,12 +175,12 @@ class App : ApplicationContext {
   // сменили язык: окно открываем заново на том же месте, карточки перерисуются сами
   void Relang() { Names(); var at = sf.Location; sf.Close(); OpenSettings(); sf.Location = at; sf.Show("Программа", "Настройки"); foreach (var w in walls) w.Update(snap); }
   // раз в день узнаём, вышла ли новая версия; о каждой говорим один раз
-  bool hello, aboutTip; DateTime askAt = DateTime.Now.AddSeconds(40); volatile bool asked;
-  void Tip(int ms, string head, string text, ToolTipIcon ic, bool about = false) { aboutTip = about; tray.ShowBalloonTip(ms, L.T(head), L.T(text), ic); }
+  bool hello; string goTip; DateTime askAt = DateTime.Now.AddSeconds(40); volatile bool asked;
+  void Tip(int ms, string head, string text, ToolTipIcon ic, string go = null) { goTip = go; tray.ShowBalloonTip(ms, L.T(head), L.T(text), ic); }
   void News() {
-    if (hello) { hello = false; Tip(8000, "Программа обновлена", "Теперь стоит версия " + SettingsForm.Ver + ".", ToolTipIcon.None, true); }
+    if (hello) { hello = false; Tip(8000, "Программа обновлена", "Теперь стоит версия " + SettingsForm.Ver + ".", ToolTipIcon.None, "Программа/О программе"); }
     if (DateTime.Now >= askAt) { askAt = DateTime.Now.AddHours(24); new Thread(() => { Upd.Tidy(); if (!Cfg.Upd) return; if (!Upd.Ask()) askAt = DateTime.Now.AddHours(3); asked = true; }) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start(); }
-    if (!asked) return; asked = false; if (sf != null) sf.UpdChanged(); var n = Upd.New; if (n != null && Cfg.UpdSeen != n.Name) { Cfg.UpdSeen = n.Name; Cfg.Save(); Tip(10000, "Вышла " + L.App + " " + n.Name, "Нажми сюда, чтобы обновить программу.", ToolTipIcon.None, true); } }
+    if (!asked) return; asked = false; if (sf != null) sf.UpdChanged(); var n = Upd.New; if (n != null && Cfg.UpdSeen != n.Name) { Cfg.UpdSeen = n.Name; Cfg.Save(); Tip(10000, "Вышла " + L.App + " " + n.Name, "Нажми сюда, чтобы обновить программу.", ToolTipIcon.None, "Программа/О программе"); } }
   SettingsForm sf; DateTime warned; bool wasHot;
   // окно должно выйти вперёд, даже если открыта другая программа
   static void Front(Form f) { if (f.WindowState == FormWindowState.Minimized) f.WindowState = FormWindowState.Normal; f.TopMost = true; f.TopMost = false; f.Activate(); }
@@ -187,8 +193,8 @@ class App : ApplicationContext {
   void Build() { foreach (var w in walls) try { w.Dispose(); } catch { } walls.Clear(); lay = Lay(); if (off) return; foreach (var s in Screen.AllScreens) { var w = new Wall(s) { S = snap }; if (!w.Attach()) { w.Dispose(); continue; } walls.Add(w); } }
   static bool Hidden(Screen s) { var f = N.GetForegroundWindow(); if (f == IntPtr.Zero) return false; var b = new StringBuilder(64); N.GetClassName(f, b, 64); var c = b.ToString(); if (c == "Progman" || c == "WorkerW") return false; N.RECT r; if (!N.GetWindowRect(f, out r)) return false; var a = s.WorkingArea; return r.L <= a.Left && r.T <= a.Top && r.R >= a.Right && r.B >= a.Bottom; }
   void Tick() {
-    if (Program.ExitAsk.WaitOne(0)) { Quit(); return; } if (Program.OpenAsk.WaitOne(0)) OpenSettings(); try { Over(); } catch (Exception x) { Program.Log(x); } News(); if (Overlay.Live) Share.Overlay(); Share.Beat(() => snap);
-    var pg = played; if (pg != null) { played = null; if (sf != null) sf.GameDone(); if (Cfg.Report) Tip(8000, pg.Name + ": отчёт готов", "Процессор до " + Hist.D(pg.Cpu) + ", видеокарта до " + Hist.D(pg.Gpu) + ". " + Games.Say(pg), ToolTipIcon.None); }
+    if (Program.ExitAsk.WaitOne(0)) { Quit(); return; } if (Program.OpenAsk.WaitOne(0)) OpenSettings(); try { Over(); } catch (Exception x) { Program.Log(x); } News(); if (Overlay.Live) Share.Overlay(); Share.Beat(() => snap); Coach.Beat(() => snap);
+    var pg = played; if (pg != null) { played = null; if (sf != null) sf.GameDone(); if (Cfg.Report) Tip(8000, pg.Name + ": отчёт готов", pg.Secs > 0 ? "Рывков: " + pg.Jerks + ". " + Why.Say(pg) : "Процессор до " + Hist.D(pg.Cpu) + ", видеокарта до " + Hist.D(pg.Gpu) + ". " + Games.Say(pg), ToolTipIcon.None, "Состояние/Игры"); }
     var sn = snap; if (sn != null) { if (sn.Hot && !wasHot && Cfg.Notify && (DateTime.Now - warned).TotalMinutes > 10) { warned = DateTime.Now; Tip(8000, "Перегрев", sn.Text, ToolTipIcon.Warning); } wasHot = sn.Hot; } if (wt % 3 == 0) Say(); if (off) { wt++; covered = sf == null; return; }
     bool lost = walls.Count == 0 || walls.Any(w => !N.IsWindow(w.Handle) || !N.IsWindow(w.Host));
     if (lost || lay != Lay()) { if (++bad >= 3) { bad = 0; Build(); } return; } bad = 0;
@@ -211,7 +217,7 @@ static class Program {
     try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
     Cfg.Load(); var la = a.FirstOrDefault(z => z.StartsWith("lang=")); a = a.Where(z => z != la).ToArray(); L.Set(la != null ? la.Substring(5) : Cfg.Lang); OpenAsk = new EventWaitHandle(false, EventResetMode.AutoReset, "PcLiveWallpaperSettings"); ExitAsk = new EventWaitHandle(false, EventResetMode.AutoReset, "PcLiveWallpaperExit");
     if (a.Length >= 4 && a[0].StartsWith("--ui")) { // снимки окон на чужих обоях: --ui папка картинка расположение
-      GlassForm.Zoom = 1; Desk.TestFile = a[2]; Desk.TestPos = int.Parse(a[3]); Cfg.Auto = true; Doctor.Example = a[0] == "--uiexample"; if (Doctor.Example) { foreach (var q in Cfg.Ov.Keys.ToArray()) Cfg.Ov[q] = true; Cfg.OvCorner = 0; Cfg.OvView = 0; Cfg.Small = true; } Render(a[1] + "-cards.png", a[0] == "--ui"); // --uilive: с настоящими датчиками
+      GlassForm.Zoom = 1; Desk.TestFile = a[2]; Desk.TestPos = int.Parse(a[3]); Cfg.Auto = true; Doctor.Example = a[0] == "--uiexample"; if (Doctor.Example) { Cfg.OvReset(); Cfg.Small = true; } Render(a[1] + "-cards.png", a[0] == "--ui"); // --uilive: с настоящими датчиками
       SettingsForm.Shots(demoS, a[1]); SettingsForm.SelfTest(demoS, a[1] + "-test.txt"); GlassForm.Test(new ColorPick(Cfg.Accent) { Icon = Ico }, a[1] + "-color.png"); File.WriteAllLines(a[1] + "-miss.txt", L.Miss.ToArray()); File.WriteAllLines(a[1] + "-tight.txt", Draw.Tight.ToArray()); if (a.Length > 4) { var f = new SettingsForm(() => { }, () => demoS, null); GlassForm.Test(f, a[1] + "-before.png", true); var s0 = Desk.Stamp(); Desk.TestFile = a[4]; File.WriteAllText(a[1] + "-changed.txt", (s0 != Desk.Stamp()).ToString()); f.WallChanged(); GlassForm.Test(f, a[1] + "-after.png"); } Environment.Exit(0); }
     if (a.Length >= 2 && a[0] == "--render") { Render(a[1], a.Length > 2); return; }
     if (a.Length == 2 && a[0] == "--advice") { Advice.Try(a[1]); return; }

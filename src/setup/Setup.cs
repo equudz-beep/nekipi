@@ -1,5 +1,5 @@
 using System; using System.Collections.Generic; using System.Diagnostics; using System.Drawing; using System.IO; using System.IO.Compression; using System.Linq; using System.Reflection; using System.Runtime.InteropServices; using System.Threading; using System.Windows.Forms; using Microsoft.Win32;
-[assembly: AssemblyTitle(L.App + " Setup")] [assembly: AssemblyProduct(L.App)] [assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyTitle(L.App + " Setup")] [assembly: AssemblyProduct(L.App)] [assembly: AssemblyVersion("2.1.0.0")]
 
 static class Core {
   public const string Name = L.App, Exe = L.Exe, Un = "Uninstall.exe", Reg = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PcLiveWallpaper";
@@ -47,7 +47,7 @@ static class Core {
       File.WriteAllText(x, "<?xml version=\"1.0\" encoding=\"UTF-16\"?><Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Triggers/><Principals><Principal id=\"A\"><UserId>" + q(System.Security.Principal.WindowsIdentity.GetCurrent().Name) + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals><Settings><MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><AllowStartOnDemand>true</AllowStartOnDemand><Priority>7</Priority></Settings><Actions Context=\"A\"><Exec><Command>" + q(Path.Combine(dir, Exe)) + "</Command><WorkingDirectory>" + q(dir) + "</WorkingDirectory></Exec></Actions></Task>", System.Text.Encoding.Unicode);
       int rc = Run("schtasks.exe", "/create /tn \"" + Name + "\" /xml \"" + x + "\" /f"); File.Delete(x); if (rc != 0) throw new Exception("Не удалось создать задание запуска, код " + rc); }
     step(80); Link(Menu, dir); if (desk) Link(Desk, dir); else if (File.Exists(Desk)) File.Delete(Desk); if (auto) Link(Startup, dir); else if (File.Exists(Startup)) File.Delete(Startup);
-    using (var k = Registry.LocalMachine.CreateSubKey(Reg)) { var u = "\"" + Path.Combine(dir, Un) + "\" /uninstall"; k.SetValue("DisplayName", Name); k.SetValue("DisplayVersion", "2.0"); k.SetValue("DisplayIcon", Path.Combine(dir, Exe)); k.SetValue("InstallLocation", dir); k.SetValue("UninstallString", u); k.SetValue("QuietUninstallString", u + " /quiet"); k.SetValue("EstimatedSize", (int)(size / 1024), RegistryValueKind.DWord); k.SetValue("NoModify", 1, RegistryValueKind.DWord); k.SetValue("NoRepair", 1, RegistryValueKind.DWord); }
+    using (var k = Registry.LocalMachine.CreateSubKey(Reg)) { var u = "\"" + Path.Combine(dir, Un) + "\" /uninstall"; k.SetValue("DisplayName", Name); k.SetValue("DisplayVersion", "2.1"); k.SetValue("DisplayIcon", Path.Combine(dir, Exe)); k.SetValue("InstallLocation", dir); k.SetValue("UninstallString", u); k.SetValue("QuietUninstallString", u + " /quiet"); k.SetValue("EstimatedSize", (int)(size / 1024), RegistryValueKind.DWord); k.SetValue("NoModify", 1, RegistryValueKind.DWord); k.SetValue("NoRepair", 1, RegistryValueKind.DWord); }
     Tidy(prev, dir); if (driver && !HasDriver) { step(92); Driver(dir); } step(100); }
   // убираем следы прежней установки: старое название и прежнюю папку, только свои файлы
   static void Tidy(string prev, string dir) {
@@ -59,12 +59,19 @@ static class Core {
     foreach (var n in names) { var f = Path.Combine(dir, n); for (int i = 0; i < 10 && File.Exists(f); i++) try { File.Delete(f); } catch { Thread.Sleep(300); } }
     try { if (Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir); } catch { } }
   public static void Launch(string dir) { if (Run("schtasks.exe", "/run /tn \"" + Name + "\"") != 0) Process.Start(new ProcessStartInfo(Path.Combine(dir, Exe)) { WorkingDirectory = dir }); }
+  // если человек делился сводками, при удалении просим сервер стереть их. Возвращает false, если не вышло
+  static bool Forget(string f) {
+    try { if (!File.Exists(f)) return true; var t = File.ReadAllText(f); bool ok = true; foreach (var k in new[] { "gone", "id" }) { var m = System.Text.RegularExpressions.Regex.Match(t, "\"" + k + "\":\"([0-9a-f]{32})\""); if (!m.Success) continue;
+        System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12; var r = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(ShareUrl + "/v1/forget"); r.Method = "POST"; r.ContentType = "application/json"; r.UserAgent = L.App; r.Timeout = r.ReadWriteTimeout = 6000; r.AllowAutoRedirect = false; var b = System.Text.Encoding.UTF8.GetBytes("{\"id\":\"" + m.Groups[1].Value + "\"}");
+        try { using (var s = r.GetRequestStream()) s.Write(b, 0, b.Length); using (var a = (System.Net.HttpWebResponse)r.GetResponse()) ok &= a.StatusCode == System.Net.HttpStatusCode.OK; } catch { ok = false; } }
+      return ok; } catch { return false; } }
+  const string ShareUrl = "https://nekipi.equudz.workers.dev"; public static bool Forgot = true;
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool MoveFileEx(string a, string b, int f);
   // удаляем только свои файлы; папку убираем, если она осталась пустой
   public static void Remove(string dir) {
     Stop(); Run("schtasks.exe", "/delete /tn \"" + Name + "\" /f"); foreach (var l in new[] { Startup, Desk, Menu }) if (File.Exists(l)) File.Delete(l);
     Wipe(dir, Files());
-    var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LiveWallpaper"); foreach (var n in new[] { "settings.ini", "log.txt", "history.csv", "games.csv" }) { var f = Path.Combine(data, n); if (File.Exists(f)) File.Delete(f); } if (Directory.Exists(data) && !Directory.EnumerateFileSystemEntries(data).Any()) Directory.Delete(data);
+    var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LiveWallpaper"); Forgot = Forget(Path.Combine(data, "share.json")); foreach (var n in new[] { "settings.ini", "log.txt", "history.csv", "games.csv", "share.json", "advice.txt", "days.csv", "speed.csv" }) { var f = Path.Combine(data, n); if (File.Exists(f)) File.Delete(f); } if (Directory.Exists(data) && !Directory.EnumerateFileSystemEntries(data).Any()) Directory.Delete(data);
     Registry.LocalMachine.DeleteSubKeyTree(Reg, false); MoveFileEx(Application.ExecutablePath, null, 4); }
 }
 
@@ -80,7 +87,7 @@ class Wizard : GlassForm {
     cancel = Put(new GlassButton("Отмена", 1), 346, 399, 120, 42); next = Put(new GlassButton("Установить", 0), 474, 399, 168, 42); AcceptButton = next; next.Click += (s, e) => Next(); cancel.Click += (s, e) => Close(); FormClosing += (s, e) => { if (busy) e.Cancel = true; }; Page(at); ActiveControl = next; }
   void Page(int i) {
     page = i; Panels.Clear(); Fields.Clear(); Texts.Clear(); Panels.Add(new RectangleF(20, 62, 620, 306)); path.Visible = browse.Visible = desk.Visible = auto.Visible = i == 0; run.Visible = i == 2; drv.Visible = i == 0 && !Core.HasDriver; cancel.Visible = i == 0; next.Visible = i != 1;
-    if (i == 0) { Say("Состояние компьютера прямо на обоях", 50, 82, 560, 34, 25, true); Say("Температура, нагрузка и интернет с простой оценкой: хорошо, нормально или плохо.", 50, 122, 540, 48, 16); Say("Куда установить", 50, 182 - up, 300, 24, 16); Fields.Add(new RectangleF(42, 209 - up, 446, 40)); Say("В другой папке может не показываться температура процессора.", 50, 258 - 1.4f * up, 570, 24, 14); }
+    if (i == 0) { Say("Состояние компьютера прямо на обоях", 50, 82, 560, 34, 25, true); Say("Температура, нагрузка и интернет с простой оценкой: хорошо, внимание или плохо.", 50, 122, 540, 48, 16); Say("Куда установить", 50, 182 - up, 300, 24, 16); Fields.Add(new RectangleF(42, 209 - up, 446, 40)); Say("В другой папке может не показываться температура процессора.", 50, 258 - 1.4f * up, 570, 24, 14); }
     if (i == 1) { Say("Устанавливаю", 50, 82, 560, 34, 25, true); }
     if (i == 2) { next.Text = "Готово"; Say("Готово, программа установлена", 50, 82, 560, 34, 25, true); Say("Настройки открываются двойным щелчком по значку у часов.", 50, 124, 560, 26, 16); if ((!Core.HasDriver || Core.DrvCode == 3010) && Core.DrvText != null) Say(Core.DrvText, 50, 166, 550, 76, 16); }
     if (IsHandleCreated) Compose(); }
@@ -98,7 +105,7 @@ static class Entry {
     try {
       if (a.Contains("/uninstall")) { var dir = Core.Installed; if (dir == null) { if (!quiet) GlassMsg.Show(null, "Программа уже удалена."); return 0; }
         if (string.Equals(Path.GetDirectoryName(me), dir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) { if (!quiet && !GlassMsg.Show(null, "Удалить " + L.App + " и настройки программы?", "Удалить", "Отмена")) return 1; var td = Path.Combine(Path.GetTempPath(), "LiveWallpaperUn-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(td); var t = Path.Combine(td, "Uninstall.exe"); File.Copy(me, t); Process.Start(new ProcessStartInfo(t, "/uninstall" + (quiet ? " /quiet" : "")) { UseShellExecute = false, WorkingDirectory = Path.GetTempPath() }); return 0; }
-        bool od = Core.OurDriver; Core.Remove(dir); if (!quiet) GlassMsg.Show(null, od ? "Программа удалена. Драйвер датчика PawnIO остался: он может быть нужен другим программам. Убрать его можно в параметрах Windows, в списке установленных приложений." : "Программа удалена."); return 0; }
+        bool od = Core.OurDriver; Core.Remove(dir); if (!quiet) GlassMsg.Show(null, od ? "Программа удалена. Драйвер датчика PawnIO остался: он может быть нужен другим программам. Убрать его можно в параметрах Windows, в списке установленных приложений." : "Программа удалена."); if (!quiet && !Core.Forgot) GlassMsg.Show(null, "Сводки, отправленные автору, стереть не удалось: нет связи с сервером. В них нет имени и файлов."); return 0; }
       if (a.Contains("/driver")) { var dir = Core.Installed; if (dir == null) return 1; if (!Core.HasDriver) Core.Driver(dir); else Core.DrvCode = 0; Core.Stop(); Core.Launch(dir); if (Core.DrvText != null) GlassMsg.Show(null, Core.DrvText); return Core.DrvCode; }
       // обновление по кнопке: датчик без спроса не ставим
       if (quiet) { var dir = Core.Target; try { Core.Install(dir, Core.HadDesk, Core.HadAuto, false, p => { }); } finally { if (File.Exists(Path.Combine(dir, Core.Exe))) Core.Launch(dir); } return 0; }

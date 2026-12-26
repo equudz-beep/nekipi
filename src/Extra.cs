@@ -1,4 +1,4 @@
-using System.Net; using System; using System.Collections.Generic; using System.Diagnostics; using System.Linq; using System.Net.NetworkInformation; using System.Net.Sockets; using System.Runtime.InteropServices; using System.Text; using System.Threading;
+using System.Net; using System.IO; using System; using System.Collections.Generic; using System.Diagnostics; using System.Linq; using System.Net.NetworkInformation; using System.Net.Sockets; using System.Runtime.InteropServices; using System.Text; using System.Threading;
 
 class Row { public string Name, Exe, Path; public float V; }
 // Список программ берём одним системным вызовом, сами процессы игр не открываем для чтения памяти.
@@ -69,8 +69,34 @@ static class Speed {
       Down = Meter(6, Ms, Cap, (k, stop, add, reg) => { var r = Req(From[k % From.Length]); reg(r); using (var a = r.GetResponse()) using (var s = a.GetResponseStream()) { var b = new byte[65536]; int n; while (!stop() && (n = s.Read(b, 0, b.Length)) > 0) add(n); } });
       Now = 0; Stage = 2;
       Up = Meter(4, Ms, Cap / 2, (k, stop, add, reg) => { var r = Req(To); r.Method = "POST"; r.ContentType = "application/octet-stream"; r.AllowWriteStreamBuffering = false; r.ContentLength = 25000000; reg(r); using (var s = r.GetRequestStream()) { var b = new byte[16384]; for (long left = r.ContentLength; left > 0 && !stop();) { int n = (int)Math.Min(left, b.Length); s.Write(b, 0, n); add(n); left -= n; } } using (r.GetResponse()) { } });
-      Failed = Down == null;
+      Failed = Down == null; if (Down.HasValue && Desk.TestFile == null) Keep();
     } finally { Stage = 0; Now = 0; } }
-  public static string Say(float d) { return d >= 100 ? "Хватит на всё: игры, видео в 4K и большие загрузки." : d >= 25 ? "Хватит для игр и видео в 4K." : d >= 8 ? "Хватит для игр и видео в HD." : "Медленно: видео и загрузки могут тормозить."; }
-  public static Lv Level(float d) { return d >= 25 ? Lv.Good : d >= 8 ? Lv.Mid : Lv.Bad; }
+  // прошлые проверки: последние пять строк «когда;загрузка;отдача»
+  static readonly string PastF = Path.Combine(Program.Data, "speed.csv"); public static List<string> Past() { if (Desk.TestFile != null) return new List<string> { DateTime.Now.AddDays(-3).ToString("s") + ";380;91", DateTime.Now.AddDays(-9).ToString("s") + ";402;95" }; try { return File.Exists(PastF) ? File.ReadAllLines(PastF).Reverse().Take(5).ToList() : new List<string>(); } catch { return new List<string>(); } }
+  static void Keep() { try { var l = Past(); l.Reverse(); l.Add(DateTime.Now.ToString("s") + ";" + Down.Value.ToString("0") + ";" + (Up ?? 0).ToString("0")); File.WriteAllLines(PastF, l.Skip(Math.Max(0, l.Count - 5))); } catch (Exception e) { Program.Log(e); } }
+  public static string PastSay() { var o = new List<string>(); foreach (var s in Past().Skip(Desk.TestFile == null ? 1 : 0).Take(3)) { var a = s.Split(';'); DateTime t; if (a.Length > 1 && DateTime.TryParse(a[0], out t)) o.Add(L.Day(t) + ": " + a[1]); } return o.Count == 0 ? null : "Раньше, Мбит/с: " + string.Join("  ·  ", o); }
+  // на что хватит: игры, видео, стримы, загрузки
+  public static KeyValuePair<Lv, string>[] For(float d, float? up, float? ping) { Func<Lv, string, KeyValuePair<Lv, string>> r = (l, s) => new KeyValuePair<Lv, string>(l, s); return new[] {
+      d < 3 ? r(Lv.Bad, "Не хватит скорости") : !ping.HasValue ? r(Lv.None, "Пинг не виден") : ping < 60 ? r(Lv.Good, "Пинг хороший") : ping < 100 ? r(Lv.Mid, "Пинг средний") : r(Lv.Bad, "Мешает пинг"),
+      d >= 25 ? r(Lv.Good, "Пойдёт в 4K") : d >= 8 ? r(Lv.Good, "Пойдёт в Full HD") : d >= 4 ? r(Lv.Mid, "Пойдёт в HD") : r(Lv.Bad, "Будет тормозить"),
+      !up.HasValue ? r(Lv.None, "Отдача не видна") : up >= 8 ? r(Lv.Good, "Можно в Full HD") : up >= 4 ? r(Lv.Mid, "Можно в HD") : r(Lv.Bad, "Мало отдачи"),
+      r(d >= 50 ? Lv.Good : d >= 15 ? Lv.Mid : Lv.Bad, "Игра 50 ГБ: " + (50 * 8000 / d / 60 < 90 ? Math.Max(1, (int)(50 * 8000 / d / 60)) + " мин" : (int)Math.Ceiling(50 * 8000 / d / 3600) + " ч")) }; }
+  // пинг мешает играм, даже когда скорость большая
+  public static bool Far(float? ping) { return ping >= 100; }
+  public static string Say(float d, float? ping = null) { if (Far(ping) && d >= 8) return "Для видео и загрузок хватит, но в сетевых играх мешает пинг " + ping.Value.ToString("0") + " мс."; return d >= 100 ? "Хватит на всё: игры, видео в 4K и большие загрузки." : d >= 25 ? "Хватит для игр и видео в 4K." : d >= 8 ? "Хватит для игр и видео в HD." : "Медленно: видео и загрузки могут тормозить."; }
+  public static Lv Level(float d, float? ping = null) { if (Far(ping) && d >= 25) return Lv.Mid; return d >= 25 ? Lv.Good : d >= 8 ? Lv.Mid : Lv.Bad; }
+}
+
+// Какие программы занимают видеокарту. Спрашиваем Windows, только пока открыта вкладка «Что грузит ПК».
+static class GpuTop {
+  static volatile bool busy; static DateTime at; public static volatile Row[] Top;
+  public static void Beat() { if (busy || (DateTime.Now - at).TotalSeconds < 4) return; busy = true; at = DateTime.Now; new Thread(() => { try { Top = Read(); } catch (Exception e) { Program.Log(e); } busy = false; }) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start(); }
+  // готовые проценты Windows часто отдаёт нулями, поэтому берём счётчики времени и считаем сами: сколько видеокарта работала между двумя замерами
+  static Dictionary<string, double> old; static double oldT; static DateTime oldAt;
+  public static Row[] Read() {
+    var cur = new Dictionary<string, double>(); double ts = 0; foreach (var z in Doctor.Wmi("select Name,UtilizationPercentage,Timestamp_Sys100NS from Win32_PerfRawData_GPUPerformanceCounters_GPUEngine")) { cur[Doctor.S(z["Name"])] = Convert.ToDouble(z["UtilizationPercentage"]); ts = Convert.ToDouble(z["Timestamp_Sys100NS"]); }
+    var was = old; double dt = ts - oldT; bool stale = was == null || dt <= 0 || (DateTime.Now - oldAt).TotalSeconds > 20; old = cur; oldT = ts; oldAt = DateTime.Now; if (stale) { at = DateTime.Now.AddSeconds(-2.5); return Top; }
+    var by = new Dictionary<int, Dictionary<string, float>>(); foreach (var z in cur) { double b; if (!was.TryGetValue(z.Key, out b) || z.Value <= b) continue; var m = System.Text.RegularExpressions.Regex.Match(z.Key, @"^pid_(\d+)_.*?engtype_(.*)$"); if (!m.Success) continue; int id = int.Parse(m.Groups[1].Value); if (id <= 4) continue; Dictionary<string, float> e; if (!by.TryGetValue(id, out e)) by[id] = e = new Dictionary<string, float>(); float v; e.TryGetValue(m.Groups[2].Value, out v); e[m.Groups[2].Value] = v + (float)((z.Value - b) / dt * 100); }
+    var l = new List<Row>(); foreach (var k in by.Where(z => z.Value.Values.Max() >= .5f)) try { using (var p = System.Diagnostics.Process.GetProcessById(k.Key)) { string path = null; try { path = p.MainModule.FileName; } catch { } string nm = p.ProcessName; if (path != null) try { var d = System.Diagnostics.FileVersionInfo.GetVersionInfo(path).FileDescription; if (!string.IsNullOrWhiteSpace(d)) nm = d.Trim(); } catch { } l.Add(new Row { Name = nm, Exe = p.ProcessName + ".exe", Path = path, V = Math.Min(100, k.Value.Values.Max()) }); } } catch { }
+    return l.GroupBy(z => z.Name).Select(q => { var f = q.First(); f.V = Math.Min(100, q.Sum(z => z.V)); return f; }).OrderByDescending(z => z.V).Take(3).ToArray(); }
 }

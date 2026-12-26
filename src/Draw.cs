@@ -5,7 +5,7 @@ static class Draw {
   static readonly Color Ink = Color.FromArgb(250, 245, 255), Ink2 = Color.FromArgb(205, 190, 218);
   static Color Data { get { return Cfg.Accent; } }
   static Color C(Lv l) { return l == Lv.Good ? Color.FromArgb(61, 220, 132) : l == Lv.Mid ? Color.FromArgb(250, 190, 60) : l == Lv.Bad ? Color.FromArgb(255, 98, 98) : Color.FromArgb(170, 160, 180); }
-  public static string Word(Lv l) { return l == Lv.Good ? "Хорошо" : l == Lv.Mid ? "Нормально" : l == Lv.Bad ? "Плохо" : "Нет данных"; }
+  public static string Word(Lv l) { return l == Lv.Good ? "Хорошо" : l == Lv.Mid ? "Внимание" : l == Lv.Bad ? "Плохо" : "Нет данных"; }
   static GraphicsPath Round(RectangleF r, float d) { var p = new GraphicsPath(); d = Math.Min(d, Math.Min(r.Width, r.Height)); p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90); p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90); p.CloseFigure(); return p; }
   // подложки карточек рисуются один раз, при смене обоев или настроек
   // рамки на обоях: одна панель в компактном виде или по карточке на деталь в подробном; по ним же рисуется маленький экран в окне
